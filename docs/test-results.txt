@@ -27,6 +27,13 @@ test_student_joins_and_sees_only_their_own_grade (test_api.TestStudentsAndGrades
 test_endpoint_sends_counts_only_and_survives_failure (test_charts.TestCharts.test_endpoint_sends_counts_only_and_survives_failure) ... ok
 test_every_failure_becomes_one_friendly_error (test_charts.TestCharts.test_every_failure_becomes_one_friendly_error) ... ok
 test_returns_image_and_caches_it (test_charts.TestCharts.test_returns_image_and_caches_it) ... ok
+test_app_error_catches_validation_error_and_gives_its_status (test_errors.TestErrorFamily.test_app_error_catches_validation_error_and_gives_its_status) ... ok
+test_pipeline_error_catches_schema_and_row_errors (test_errors.TestErrorFamily.test_pipeline_error_catches_schema_and_row_errors) ... ok
+test_conflict_error_for_a_repeated_class (test_errors.TestServiceErrors.test_conflict_error_for_a_repeated_class) ... ok
+test_forbidden_error_for_a_wrong_current_password (test_errors.TestServiceErrors.test_forbidden_error_for_a_wrong_current_password) ... ok
+test_forbidden_error_for_a_wrong_instructor_code (test_errors.TestServiceErrors.test_forbidden_error_for_a_wrong_instructor_code) ... ok
+test_not_found_error (test_errors.TestServiceErrors.test_not_found_error) ... ok
+test_not_logged_in_error_for_a_wrong_password (test_errors.TestServiceErrors.test_not_logged_in_error_for_a_wrong_password) ... ok
 test_assessment_nobody_took_is_left_out (test_models.TestGrading.test_assessment_nobody_took_is_left_out) ... ok
 test_missing_score_counts_as_zero (test_models.TestGrading.test_missing_score_counts_as_zero) ... ok
 test_nested_weights (test_models.TestGrading.test_nested_weights) ... ok
@@ -58,10 +65,12 @@ test_tidies_text_and_numbers (test_pipeline.TestClean.test_tidies_text_and_numbe
 test_computes_grades (test_pipeline.TestProcess.test_computes_grades) ... ok
 test_import_changes_saved_student_and_keeps_others (test_pipeline.TestProcess.test_import_changes_saved_student_and_keeps_others) ... ok
 test_only_blank_scores_gives_no_grade (test_pipeline.TestProcess.test_only_blank_scores_gives_no_grade) ... ok
+test_rejects_a_score_above_the_highest (test_pipeline.TestProcess.test_rejects_a_score_above_the_highest) ... ok
 test_command_line_prompt_asks_again (test_pipeline.TestRunner.test_command_line_prompt_asks_again) ... ok
 test_failure_skips_the_rest (test_pipeline.TestRunner.test_failure_skips_the_rest) ... ok
 test_stage_base_class_is_abstract (test_pipeline.TestRunner.test_stage_base_class_is_abstract) ... ok
 test_unexpected_crash_is_hidden_from_the_user (test_pipeline.TestRunner.test_unexpected_crash_is_hidden_from_the_user) ... ok
+test_fails_when_the_folder_cannot_be_made (test_pipeline.TestServe.test_fails_when_the_folder_cannot_be_made) ... ok
 test_formulas_are_made_harmless (test_pipeline.TestServe.test_formulas_are_made_harmless) ... ok
 test_no_results_writes_header_only (test_pipeline.TestServe.test_no_results_writes_header_only) ... ok
 test_writes_the_report_file (test_pipeline.TestServe.test_writes_the_report_file) ... ok
@@ -70,6 +79,7 @@ test_file_without_a_column_keeps_saved_scores (test_pipeline.TestStoreAndWholeRu
 test_full_run_saves_everything_and_the_log (test_pipeline.TestStoreAndWholeRun.test_full_run_saves_everything_and_the_log) ... ok
 test_importing_twice_does_not_duplicate (test_pipeline.TestStoreAndWholeRun.test_importing_twice_does_not_duplicate) ... ok
 test_store_rolls_back_when_one_statement_fails (test_pipeline.TestStoreAndWholeRun.test_store_rolls_back_when_one_statement_fails) ... ok
+test_store_with_no_rows_saves_nothing (test_pipeline.TestStoreAndWholeRun.test_store_with_no_rows_saves_nothing) ... ok
 test_all_rows_rejected (test_pipeline.TestValidate.test_all_rows_rejected) ... ok
 test_score_boundaries (test_pipeline.TestValidate.test_score_boundaries) ... ok
 test_splits_valid_and_rejected (test_pipeline.TestValidate.test_splits_valid_and_rejected) ... ok
@@ -78,6 +88,6 @@ test_wrong_headers_stop_the_run (test_pipeline.TestValidate.test_wrong_headers_s
 test_counts_and_running_twice (test_seed.TestSeed.test_counts_and_running_twice) ... ok
 
 ----------------------------------------------------------------------
-Ran 78 tests in 32.985s
+Ran 88 tests in 35.258s
 
 OK

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from models.errors import FileReadError, RowError, SchemaError
+from models.errors import FileReadError, RowError, SchemaError, ValidationError
 from models.grading import Assessment, AssessmentGroup, GradeBook, Student
 from models.transmutation import get_transmuter
 from pipeline import run as runner
@@ -126,6 +126,11 @@ class TestProcess(unittest.TestCase):
         merged = merge_students(saved, [self.row], [QUIZ])
         self.assertEqual([student.scores for student in merged], [{1: 10}, {1: 5}])
 
+    def test_rejects_a_score_above_the_highest(self):
+        ctx = ImportContext(1, "f", [QUIZ], rows=[{**self.row, "scores": {1: 21}}])
+        with self.assertRaises(ValidationError):
+            ProcessStage(self.book).run(ctx)
+
     def test_only_blank_scores_gives_no_grade(self):
         ctx = ImportContext(1, "f", [QUIZ], rows=[{**self.row, "scores": {1: None}}])
         ProcessStage(self.book).run(ctx)
@@ -144,6 +149,12 @@ class TestServe(unittest.TestCase):
         ServeStage(self.folder / "new").run(ImportContext(7, "f", [], results=results))
         text = (self.folder / "new" / "class_7_grades.csv").read_text(encoding="utf-8-sig")
         self.assertIn("23-LN-0001,Dela Peña,Isay,74.50,3.00,Passed,Final", text)
+
+    def test_fails_when_the_folder_cannot_be_made(self):
+        blocker = self.folder / "file.txt"
+        blocker.write_text("a file, not a folder")
+        with self.assertRaises(OSError):
+            ServeStage(blocker).run(ImportContext(7, "f", []))
 
     def test_no_results_writes_header_only(self):
         ServeStage(self.folder).run(ImportContext(7, "f", []))
@@ -218,6 +229,10 @@ class TestStoreAndWholeRun(AppTestCase):
             with self.assertRaises(sqlite3.OperationalError):
                 StoreStage(self.db).run(ImportContext(self.class_id, "f", [], rows=[row]))
         self.assertEqual(self.count("students"), 0)
+
+    def test_store_with_no_rows_saves_nothing(self):
+        StoreStage(self.db).run(ImportContext(self.class_id, "f", []))
+        self.assertEqual((self.count("students"), self.count("grades")), (0, 0))
 
     def test_file_without_a_column_keeps_saved_scores(self):
         self.run_import(HEADER + PERFECT)
