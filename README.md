@@ -328,8 +328,10 @@ TODO: add what each member reviewed, changed and tested, and any other AI tool u
 
 ## 17. Contributors
 
+Section: IV-BSIT-A
+
 | Name | GitHub username | Role |
 |---|---|---|
-| TODO | TODO | TODO |
-| TODO | TODO | TODO |
-| TODO | TODO | TODO |
+| Shawn Isla M. Dela Cruz | [itshawnisla](https://github.com/itshawnisla) | Project lead, repository and deployment |
+| Jericho M. Lao | TODO | TODO: fill in from merged pull requests |
+| Jean Toney Cantor | TODO | TODO: fill in from merged pull requests |
