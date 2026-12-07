@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}AI slop vs. engineered{% endblock %}
+{% macro shot(file, text) %}<figure><a href="{{ url_for('static', filename='img/compare/' + file) }}"><img src="{{ url_for('static', filename='img/compare/' + file) }}" alt="{{ text }}" loading="lazy"></a><figcaption>{{ text }}</figcaption></figure>{% endmacro %}
+{% block main %}
+<h1>AI slop vs. engineered</h1>
+<p class="lede">The first version was accepted without review. The second was checked, tested and fixed. Both screenshots show the instructor's main screen at the same size.</p>
+
+<h2>Main screen, desktop</h2>
+<div class="shots">{{ shot('slop-desktop.png', 'Before, 1280 pixels wide') }}{{ shot('final-desktop.png', 'After, 1280 pixels wide') }}</div>
+<h2>Main screen, phone</h2>
+<div class="shots phone">{{ shot('slop-phone.png', 'Before, 390 pixels wide') }}{{ shot('final-phone.png', 'After, 390 pixels wide') }}</div>
+
+<h2>One feature: importing scores and computing grades</h2>
+<p>The same ten checks run on both versions with <code>python ai-slop/compare_tests.py</code>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Test results of both versions">
+<table>
+  <thead><tr><th scope="col">Check</th><th scope="col">Slop</th><th scope="col">Engineered</th></tr></thead>
+  <tbody>
+  {% for name, slop in [
+    ('Computes a correct file', true), ('Rejects a score above the highest score', false),
+    ('Rejects a negative score', false), ('One bad cell does not stop the whole file', false),
+    ('Treats a blank score as missing', false), ('Keeps only one row per student', false),
+    ('Rounds 74.5 up to a passing grade', false), ('Reads a file saved by Excel (UTF-8 with BOM)', false),
+    ('Explains a missing column', false), ('A formula typed as a name is not exported', false)] %}
+    <tr><th scope="row">{{ name }}</th><td class="{{ 'pass' if slop else 'fail' }}">{{ 'Pass' if slop else 'Fail' }}</td><td class="pass">Pass</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>What changed</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Comparison table">
+<table class="prose">
+  <thead><tr><th scope="col">Area</th><th scope="col">Slop</th><th scope="col">Engineered</th></tr></thead>
+  <tbody>
+  {% for area, before, after in [
+    ('Code structure', 'One function reads, computes and writes', 'Six stages, with domain classes and services in separate modules'),
+    ('Readability', 'Names like d, r and res; weights typed into the formula', 'Named functions, and criteria stored as data'),
+    ('Validation', 'None', 'Columns, student numbers, names and score limits are checked on the server'),
+    ('Error handling', 'One bad cell crashes the import', 'Bad rows are rejected with a reason; the rest are saved'),
+    ('Security', 'No sign-in; formulas in names reach the report', 'Hashed passwords, roles, ownership checks, ? placeholders in SQL'),
+    ('Accessibility', 'Pale text, clickable divs, no labels', 'Labels, keyboard tabs, visible focus, readable contrast'),
+    ('Responsiveness', 'Fixed four-column grid that overflows on a phone', 'The layout wraps; wide tables scroll inside their own box'),
+    ('Performance', 'Loads a UI library and icon font from a CDN', 'One stylesheet, small scripts, cached charts'),
+    ('Tests', 'None; passes 1 of 10 checks', 'Automated tests; passes 10 of 10 checks'),
+    ('Documentation', 'None', 'README, pipeline diagram and architecture page')] %}
+    <tr><th scope="row">{{ area }}</th><td>{{ before }}</td><td>{{ after }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

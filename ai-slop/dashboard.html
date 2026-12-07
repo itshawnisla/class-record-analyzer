@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>GradeMaster Pro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+body { margin: 0; font-family: Inter, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; color: white; }
+.hero { text-align: center; padding: 60px 20px 40px; }
+.hero h1 { font-size: 52px; margin: 0; font-weight: 800; }
+.hero p { color: #c9b8f0; font-size: 20px; }
+.btn { display: inline-block; background: linear-gradient(90deg, #f093fb, #f5576c); padding: 14px 32px; border-radius: 50px; margin: 8px; cursor: pointer; font-weight: bold; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 260px); gap: 24px; justify-content: center; }
+.card { background: rgba(255,255,255,0.15); border-radius: 24px; padding: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+.card .n { font-size: 40px; font-weight: 800; }
+.card .l { color: #c9b8f0; }
+.list { width: 1112px; margin: 32px auto; }
+.row { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.15); }
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>🚀 Welcome to GradeMaster Pro</h1>
+  <p>Revolutionize your grading experience with the power of AI ✨</p>
+  <div class="btn">Get Started</div><div class="btn">Learn More</div>
+</div>
+<div class="grid4">
+  <div class="card">🎓<div class="n">1,234</div><div class="l">Total Students</div></div>
+  <div class="card">📊<div class="n">98.7%</div><div class="l">Success Rate</div></div>
+  <div class="card">📚<div class="n">56</div><div class="l">Active Classes</div></div>
+  <div class="card">⭐<div class="n">4.9/5</div><div class="l">User Rating</div></div>
+</div>
+<div class="card list">
+  <h2>Recent Grades</h2>
+  <div class="row"><span>John Doe</span><span>95%</span><span>🔥 Excellent</span></div>
+  <div class="row"><span>Jane Smith</span><span>88%</span><span>👍 Great</span></div>
+  <div class="row"><span>Lorem Ipsum</span><span>92%</span><span>🔥 Excellent</span></div>
+</div>
+</body>
+</html>

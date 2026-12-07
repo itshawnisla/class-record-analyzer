@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ record.course_code }} {{ record.section }}{% endblock %}
+{% block main %}
+<div id="class-page" data-class-id="{{ record.id }}">
+  <div class="page-head">
+    <div>
+      <h1 id="class-title">{{ record.course_code }} {{ record.title }}</h1>
+      <p class="muted" id="class-sub">{{ record.section }}, {{ record.term }}</p>
+    </div>
+    <p class="join-code">Class code <strong>{{ record.join_code }}</strong></p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Class sections">
+    <button role="tab" id="tab-record" aria-controls="panel-record" aria-selected="true">Record</button>
+    <button role="tab" id="tab-import" aria-controls="panel-import" aria-selected="false" tabindex="-1">Import</button>
+    <button role="tab" id="tab-stats" aria-controls="panel-stats" aria-selected="false" tabindex="-1">Statistics</button>
+    <button role="tab" id="tab-setup" aria-controls="panel-setup" aria-selected="false" tabindex="-1">Setup</button>
+  </div>
+
+  <section role="tabpanel" id="panel-record" aria-labelledby="tab-record">
+    <div class="toolbar">
+      <label class="search">Find a student <input id="filter" type="search" placeholder="Name or number"></label>
+      <button type="button" id="add-student">Add student</button>
+      <a class="button" href="/api/classes/{{ record.id }}/report.csv">Export grades</a>
+    </div>
+    <div id="record-table" aria-busy="true"><p class="muted">Loading the class record…</p></div>
+  </section>
+
+  <section role="tabpanel" id="panel-import" aria-labelledby="tab-import" hidden>
+    <div class="columns">
+      <form id="import-form" class="panel stack" novalidate>
+        <h2>Import scores</h2>
+        <p>Use the template so the columns match this class. It already has your class list and saved scores.</p>
+        <p><a href="/api/classes/{{ record.id }}/template.csv">Download the template</a></p>
+        <label>Scores file (.csv, up to 1 MB) <input type="file" name="file" accept=".csv"></label>
+        <p class="form-error" role="alert"></p>
+        <button class="primary">Import file</button>
+      </form>
+      <div id="import-result" class="panel" aria-live="polite">
+        <h2>Result</h2>
+        <p class="muted">Rows with mistakes are skipped and listed here with the reason. A blank score removes the saved one.</p>
+      </div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="panel-stats" aria-labelledby="tab-stats" hidden>
+    <div id="stats" aria-busy="true"><p class="muted">Loading statistics…</p></div>
+  </section>
+
+  <section role="tabpanel" id="panel-setup" aria-labelledby="tab-setup" hidden>
+    <div class="columns">
+      <form id="criteria-form" class="panel stack" novalidate>
+        <h2>Grading criteria</h2>
+        <p class="muted">Weights in each group must add up to 100%.</p>
+        <div id="criteria"></div>
+        <p class="form-error" role="alert"></p>
+        <div class="actions"><button type="button" id="add-criterion">Add criterion</button><button class="primary">Save criteria</button></div>
+      </form>
+      <div class="stack">
+        <div class="panel stack">
+          <h2>Assessments</h2>
+          <div id="assessments"></div>
+          <div class="actions"><button type="button" id="add-assessment">Add assessment</button></div>
+        </div>
+        <form id="class-form" class="panel stack" novalidate>
+          <h2>Class details</h2>
+          {% include "_class_fields.html" %}
+          <p class="form-error" role="alert"></p>
+          <div class="actions"><button type="button" class="danger" id="delete-class">Delete class</button><button class="primary">Save details</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<dialog id="student-dialog" class="wide" aria-label="Student scores">
+  <div id="student-detail"></div>
+</dialog>
+
+<dialog id="add-dialog" aria-labelledby="add-title">
+  <form id="add-form" class="stack" novalidate>
+    <h2 id="add-title">Add student</h2>
+    <label>Student number <input name="student_no" placeholder="23-LN-0001" required></label>
+    <label>First name <input name="first_name" required></label>
+    <label>Last name <input name="last_name" required></label>
+    <p class="form-error" role="alert"></p>
+    <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Add student</button></div>
+  </form>
+</dialog>
+
+<dialog id="assessment-dialog" aria-labelledby="assessment-title">
+  <form id="assessment-form" class="stack" novalidate>
+    <h2 id="assessment-title">Assessment</h2>
+    <label>Name <input name="name" maxlength="40" placeholder="Quiz 5" required></label>
+    <label>Highest score <input name="max_score" type="number" min="1" max="1000" step="any" required></label>
+    <label>Criterion <select name="criterion_id"></select></label>
+    <p class="form-error" role="alert"></p>
+    <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Save assessment</button></div>
+  </form>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-text">
+  <form method="dialog" class="stack">
+    <p id="confirm-text"></p>
+    <div class="actions"><button value="cancel" autofocus>Cancel</button><button class="danger" value="yes" id="confirm-yes">Delete</button></div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/class.js') }}"></script>{% endblock %}

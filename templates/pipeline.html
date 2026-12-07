@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Pipeline{% endblock %}
+{% block main %}
+<div class="page-head">
+  <div>
+    <h1>Score import pipeline</h1>
+    <p class="muted">Every uploaded file goes through these six stages in order. If one stage fails, the rest are skipped.</p>
+  </div>
+</div>
+<ol class="flow">
+  {% for name, text, input, output in stages %}
+  {% set result = run.stages[loop.index0] if run else none %}
+  <li class="{{ result.status if result else '' }}">
+    <h2>{{ name }}</h2>
+    <p>{{ text }}</p>
+    <p class="io">{{ input }} → {{ output }}</p>
+    {% if result %}<p class="state">{{ result.status|capitalize }}{% if result.status != 'skipped' %}<br>{{ result.records_in }} in, {{ result.records_out }} out{% endif %}</p>{% endif %}
+    {% if name in ('Validate', 'Clean') %}<p class="branch">Bad rows go to the rejected list</p>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+
+<section>
+  <h2>Last run</h2>
+  {% if run %}
+  <p>{{ run.course_code }} {{ run.section }}, {{ run.started_at[:16]|replace('T', ' ') }} UTC:
+    <strong class="{{ 'fail' if run.status == 'failed' else 'pass' }}">{{ run.status }}</strong>{% if is_owner %} ({{ run.filename }}){% endif %}</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Stages of the last run">
+    <table>
+      <thead><tr><th scope="col">Stage</th><th scope="col">Status</th><th scope="col" class="num">In</th><th scope="col" class="num">Out</th><th scope="col" class="num">Rejected</th><th scope="col" class="num">Time (ms)</th>{% if is_owner %}<th scope="col">Message</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for stage in run.stages %}
+        <tr><th scope="row">{{ stage.name }}</th><td>{{ stage.status|capitalize }}</td><td class="num">{{ stage.records_in }}</td><td class="num">{{ stage.records_out }}</td><td class="num">{{ stage.errors }}</td><td class="num">{{ '%.2f' % stage.duration_ms }}</td>{% if is_owner %}<td>{{ stage.message }}</td>{% endif %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if is_owner %}
+    <h2>Rejected rows</h2>
+    {% if run.rejected %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Rejected rows">
+      <table>
+        <thead><tr><th scope="col" class="num">Line</th><th scope="col">Student number</th><th scope="col">Stage</th><th scope="col">Reason</th></tr></thead>
+        <tbody>{% for row in run.rejected %}<tr><td class="num">{{ row.row_number }}</td><td>{{ row.student_no }}</td><td>{{ row.stage }}</td><td>{{ row.reason }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% else %}<p class="muted">No rows were rejected.</p>{% endif %}
+    <p><a class="button" href="/classes/{{ run.class_id }}#import">Import another file</a></p>
+  {% else %}<p class="muted">The instructor who owns the class can also see the file name, messages and rejected rows.</p>{% endif %}
+  {% else %}<p class="muted">No file has been imported yet.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}My grades{% endblock %}
+{% block main %}
+<div class="page-head">
+  <h1>My grades</h1>
+  <form id="join-form" class="inline" novalidate>
+    <label>Class code <input name="class_code" size="8" autocapitalize="characters"></label>
+    <button>Join class</button>
+    <p class="form-error" role="alert"></p>
+  </form>
+</div>
+<div id="class-list" aria-busy="true"><p class="muted">Loading grades…</p></div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/classes.js') }}"></script>{% endblock %}

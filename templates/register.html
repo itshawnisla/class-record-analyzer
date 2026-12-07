@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block main %}
+<div class="auth">
+  <h1>Create an account</h1>
+  <form id="register-form" class="panel stack" novalidate>
+    <fieldset class="choices">
+      <legend>I am a</legend>
+      <label><input type="radio" name="role" value="student" checked> Student</label>
+      <label><input type="radio" name="role" value="instructor"> Instructor</label>
+    </fieldset>
+    <div class="pair">
+      <label>First name <input name="first_name" autocomplete="given-name" required></label>
+      <label>Last name <input name="last_name" autocomplete="family-name" required></label>
+    </div>
+    <div data-role="student" class="stack">
+      <label>Student number <input name="student_no" placeholder="23-LN-0001" aria-describedby="no-hint"></label>
+      <small id="no-hint">Two digits, campus letters, four digits.</small>
+      <label>Class code (optional) <input name="class_code" autocapitalize="characters" aria-describedby="code-hint"></label>
+      <small id="code-hint">Needed only if your instructor has already added you to a class.</small>
+    </div>
+    <div data-role="instructor" class="stack" hidden>
+      <label>Instructor code <input name="instructor_code" type="password" autocomplete="off" aria-describedby="ins-hint"></label>
+      <small id="ins-hint">Given by the system administrator, so students cannot sign up as instructors.</small>
+    </div>
+    <label>Username <input name="username" autocomplete="username" autocapitalize="none" required></label>
+    <label>Password <input name="password" type="password" autocomplete="new-password" aria-describedby="pw-hint" required></label>
+    <small id="pw-hint">At least 8 characters.</small>
+    <p class="form-error" role="alert"></p>
+    <button class="primary">Create account</button>
+  </form>
+  <p>Already have an account? <a href="/">Sign in</a></p>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

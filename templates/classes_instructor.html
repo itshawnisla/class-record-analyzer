@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Classes{% endblock %}
+{% block main %}
+<div class="page-head">
+  <h1>Your classes</h1>
+  <button type="button" class="primary" id="new-class">New class</button>
+</div>
+<div id="class-list" aria-busy="true"><p class="muted">Loading classes…</p></div>
+
+<dialog id="class-dialog" aria-labelledby="class-dialog-title">
+  <form id="class-form" class="stack" novalidate>
+    <h2 id="class-dialog-title">New class</h2>
+    {% include "_class_fields.html" %}
+    <small>The class starts with a midterm and finals layout that you can change in Setup.</small>
+    <p class="form-error" role="alert"></p>
+    <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Create class</button></div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/classes.js') }}"></script>{% endblock %}

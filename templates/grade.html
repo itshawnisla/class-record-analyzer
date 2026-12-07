@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ record.course_code }} grade{% endblock %}
+{% block main %}
+<p class="no-print"><a href="/classes">All my grades</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ record.course_code }} {{ record.title }}</h1>
+    <p class="muted">{{ record.section }}, {{ record.term }}. Instructor: {{ record.instructor }}</p>
+  </div>
+  <button type="button" class="no-print" id="print">Print report</button>
+</div>
+<div id="my-grade" data-class-id="{{ record.id }}" data-student-id="{{ g.user.student_id }}" aria-busy="true">
+  <p class="muted">Loading your grade…</p>
+</div>
+<details class="scale">
+  <summary>Point scale</summary>
+  <p>The percentage is rounded to a whole number first (0.5 goes up), then matched to this table.</p>
+  <table>
+    <thead><tr><th scope="col">Percentage</th><th scope="col" class="num">Grade</th></tr></thead>
+    <tbody>{% for lowest, point in scale %}<tr><td>{% if lowest %}{{ lowest }} and up{% else %}Below 75{% endif %}</td><td class="num">{{ '%.2f' % point }}</td></tr>{% endfor %}</tbody>
+  </table>
+</details>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/grade.js') }}"></script>{% endblock %}

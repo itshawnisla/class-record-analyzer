@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}Class Record{% endblock %} – Class Record Analyzer</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="/">Class Record Analyzer</a>
+    <nav aria-label="Main">
+      {% if g.user %}<a href="/classes" {% if request.path.startswith('/classes') %}aria-current="page"{% endif %}>Classes</a>{% endif %}
+      <a href="/pipeline" {% if request.path == '/pipeline' %}aria-current="page"{% endif %}>Pipeline</a>
+      <a href="/architecture">Architecture</a>
+      <a href="/compare" {% if request.path == '/compare' %}aria-current="page"{% endif %}>Compare</a>
+    </nav>
+    {% if g.user %}
+    <div class="who">
+      <span>{{ g.user.full_name }}, {{ g.user.role }}</span>
+      <button type="button" class="quiet" id="sign-out">Sign out</button>
+    </div>
+    {% endif %}
+  </header>
+  <main id="main">{% block main %}{% endblock %}</main>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+  <script type="module" src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

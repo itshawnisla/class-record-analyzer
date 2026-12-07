@@ -1,0 +1,25 @@
+SlopVersion
+  PASS  01 computes a correct file
+  FAIL  02 rejects a score above the highest
+  FAIL  03 rejects a negative score
+  FAIL  04 one bad cell does not stop the file
+  FAIL  05 blank score is missing
+  FAIL  06 keeps one row per student
+  FAIL  07 rounds 74 5 up to passing
+  FAIL  08 reads a file saved by excel
+  FAIL  09 explains a missing column
+  FAIL  10 formula name is not exported
+  1 of 10 checks passed
+
+EngineeredVersion
+  PASS  01 computes a correct file
+  PASS  02 rejects a score above the highest
+  PASS  03 rejects a negative score
+  PASS  04 one bad cell does not stop the file
+  PASS  05 blank score is missing
+  PASS  06 keeps one row per student
+  PASS  07 rounds 74 5 up to passing
+  PASS  08 reads a file saved by excel
+  PASS  09 explains a missing column
+  PASS  10 formula name is not exported
+  10 of 10 checks passed

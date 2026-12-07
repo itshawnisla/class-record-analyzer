@@ -1,0 +1,11 @@
+<div class="pair">
+  <label>Course code <input name="course_code" maxlength="20" placeholder="ELEC 4" required></label>
+  <label>Section <input name="section" maxlength="20" placeholder="BSIT 4A" required></label>
+</div>
+<label>Course title <input name="title" maxlength="80" required></label>
+<label>Term <input name="term" maxlength="40" value="1st Sem 2026-2027" required></label>
+<label>Transmutation
+  <select name="transmutation">
+    {% for rule in transmuters %}<option value="{{ rule.key }}">{{ rule.label }}</option>{% endfor %}
+  </select>
+</label>

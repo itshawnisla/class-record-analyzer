@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/static/img/icon.svg">
+<title>System architecture – Class Record Analyzer</title>
+<style>
+:root { color-scheme: light dark; --page:#f1f5f2; --sheet:#fff; --ink:#16231d; --soft:#51625a; --rule:#cbd8d0;
+  --live:#1f6f54; --inactive:#8a5a00; --simulated:#2f5fa8; --planned:#5d6964; }
+@media (prefers-color-scheme: dark) { :root { --page:#101714; --sheet:#18211d; --ink:#e6eee9; --soft:#a2b3aa; --rule:#34433b;
+  --live:#74c9a5; --inactive:#e3b35c; --simulated:#93b8f0; --planned:#a7b2ad; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 40px) 64px; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 14px 0 8px; }
+h2 { font-size: 1.3rem; margin: 44px 0 12px; }
+h3 { font-size: 1rem; margin: 0; }
+p { margin: 0 0 10px; max-width: 72ch; }
+a { color: var(--live); }
+a:focus-visible { outline: 3px solid var(--live); outline-offset: 2px; }
+code { font-size: .88em; overflow-wrap: anywhere; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; padding: 0; margin: 16px 0; }
+.tag { font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.tag::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; border: 2px solid currentColor; }
+.live { color: var(--live); } .live::before { background: currentColor; }
+.inactive { color: var(--inactive); } .simulated { color: var(--simulated); } .planned { color: var(--planned); }
+.planned::before { border-style: dashed; }
+.layer { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 18px; }
+.parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; }
+.parts p, .stage p { font-size: .93rem; color: var(--soft); margin: 4px 0 0; }
+.link { text-align: center; color: var(--soft); font-size: .93rem; padding: 8px 0; max-width: none; margin: 0; }
+.link::after { content: "↓"; display: block; line-height: 1; }
+.line { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; list-style: none; counter-reset: n; padding: 0; margin: 0; }
+.stage { counter-increment: n; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 14px; }
+.stage h3::before { content: counter(n) ". "; }
+.flows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px; }
+.flows ol { padding-left: 22px; margin: 8px 0; } .flows li { margin-bottom: 6px; }
+@media (max-width: 640px) { .layer { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <a href="/" id="back">Back to the system</a>
+  <h1>Class Record and Grade Computation Analyzer: system architecture</h1>
+  <p>A Flask web application where instructors import scores from CSV files, set their own grading criteria, and get transmuted grades, class statistics and a grade report. Students sign in and see every step of their own computation.</p>
+  <ul class="legend" aria-label="Status legend">
+    <li><span class="tag live">Live</span> built and running</li>
+    <li><span class="tag inactive">Inactive</span> set up but not switched on</li>
+    <li><span class="tag simulated">Simulated</span> made-up data</li>
+    <li><span class="tag planned">Planned</span> not built yet</li>
+  </ul>
+
+  <h2>Layers</h2>
+  <div class="layer"><h3>Users</h3><div class="parts">
+    <div><h3>Instructor</h3><span class="tag live">Live</span><p>Creates classes, sets criteria, imports and edits scores, exports grades. Needs an instructor code to sign up.</p></div>
+    <div><h3>Student</h3><span class="tag live">Live</span><p>Joins with a class code and opens only their own grade and computation.</p></div>
+    <div><h3>Sample accounts</h3><span class="tag simulated">Simulated</span><p>20 instructors and 60 students with made-up names.</p></div>
+  </div></div>
+  <p class="link">HTTPS from a phone or desktop browser</p>
+  <div class="layer"><h3>Hosting and delivery</h3><div class="parts">
+    <div><h3>Render free web service</h3><span class="tag inactive" data-deploy>Inactive</span><p>Runs gunicorn with 1 worker and 4 threads, as set in <code>render.yaml</code>.</p></div>
+    <div><h3>GitHub repository</h3><span class="tag inactive" data-deploy>Inactive</span><p>Holds the source code. Render builds from it.</p></div>
+  </div></div>
+  <p class="link">HTML pages, CSS, JavaScript modules</p>
+  <div class="layer"><h3>Frontend</h3><div class="parts">
+    <div><h3>Pages</h3><span class="tag live">Live</span><p>Jinja templates: sign in, register, classes, class record, my grade, pipeline, compare.</p></div>
+    <div><h3>Scripts</h3><span class="tag live">Live</span><p>Plain JavaScript in <code>static/js</code>. It calls the REST API with <code>fetch</code>. No UI library.</p></div>
+  </div></div>
+  <p class="link">JSON over /api, with a signed session cookie</p>
+  <div class="layer"><h3>Backend</h3><div class="parts">
+    <div><h3>Routes</h3><span class="tag live">Live</span><p><code>routes/api.py</code> for JSON, <code>routes/pages.py</code> for HTML, <code>routes/access.py</code> for roles and ownership.</p></div>
+    <div><h3>Services</h3><span class="tag live">Live</span><p>Accounts, classes, records, runs, reports and charts.</p></div>
+    <div><h3>Models</h3><span class="tag live">Live</span><p>Transmuter and GradeComponent classes, GradeBook, point scale, statistics, exceptions.</p></div>
+    <div><h3>Pipeline</h3><span class="tag live">Live</span><p>Six stage classes, also runnable with <code>python -m pipeline.run</code>.</p></div>
+  </div></div>
+  <p class="link">SQL with ? placeholders, foreign keys on</p>
+  <div class="layer"><h3>Data</h3><div class="parts">
+    <div><h3>SQLite file</h3><span class="tag live">Live</span><p>People: <code>users</code>, <code>students</code>, <code>enrollments</code>. Setup: <code>classes</code>, <code>criteria</code>, <code>assessments</code>. Results: <code>scores</code>, <code>grades</code>. Log: <code>pipeline_runs</code>, <code>pipeline_stages</code>, <code>rejected_rows</code>.</p></div>
+    <div><h3>Files</h3><span class="tag live">Live</span><p>Grade reports in <code>data/processed</code> and chart images in <code>data/cache</code>.</p></div>
+  </div></div>
+  <p class="link">HTTPS GET with a 6-second timeout, from the server only</p>
+  <div class="layer"><h3>External APIs</h3><div class="parts">
+    <div><h3>QuickChart</h3><span class="tag live">Live</span><p>Draws the grade distribution. It receives only the count of students per grade. No key.</p></div>
+    <div><h3>Payment provider</h3><p>Not applicable. This system collects no money.</p></div>
+  </div></div>
+
+  <h2>Build and deployment</h2>
+  <ol class="line">
+    <li class="stage"><h3>Local</h3><span class="tag live">Live</span><p>Virtual environment, unit tests, Flask server.</p></li>
+    <li class="stage"><h3>GitHub</h3><span class="tag inactive" data-deploy>Inactive</span><p>Feature branches merged through pull requests.</p></li>
+    <li class="stage"><h3>Render build</h3><span class="tag inactive" data-deploy>Inactive</span><p>Installs requirements, then runs <code>python -m scripts.seed</code>.</p></li>
+    <li class="stage"><h3>Live URL</h3><span class="tag inactive" data-deploy>Inactive</span><p>Render checks <code>/api/health</code> before it sends visitors.</p></li>
+  </ol>
+
+  <h2>Processing pipeline</h2>
+  <ol class="line">
+    <li class="stage"><h3>Acquire</h3><p>Reads the CSV into rows.</p></li>
+    <li class="stage"><h3>Validate</h3><p>Wrong columns stop the run. Wrong rows are rejected with a reason.</p></li>
+    <li class="stage"><h3>Clean</h3><p>Fixes names, turns blanks into missing scores, removes duplicates with a set.</p></li>
+    <li class="stage"><h3>Process</h3><p>Transmutes scores and walks the criteria tree.</p></li>
+    <li class="stage"><h3>Store</h3><p>Saves in one transaction: all or nothing.</p></li>
+    <li class="stage"><h3>Serve</h3><p>Writes the report. Pages read the results through the API.</p></li>
+  </ol>
+  <p style="margin-top:12px">Every run is logged per stage: status, records in and out, rejected rows and time. See the <a href="/pipeline">Pipeline page</a>.</p>
+
+  <h2>Key runtime flows</h2>
+  <div class="flows">
+    <div><h3>An instructor imports a scores file</h3><ol>
+      <li>The browser sends the file to <code>POST /api/classes/:id/imports</code>.</li>
+      <li><code>own_class()</code> checks that the user teaches this class.</li>
+      <li><code>import_scores()</code> loads the class setup and runs the six stages in order.</li>
+      <li>Rejected rows are kept with their line number and reason.</li>
+      <li>Students, scores and grades are saved in one transaction, then the run log.</li>
+      <li>The API answers 201 with the log, or 400 if a stage failed.</li>
+      <li>The page shows the stages and skipped rows, and reloads the class record.</li>
+    </ol></div>
+    <div><h3>A student opens their grade</h3><ol>
+      <li>The page calls <code>GET /api/classes/:id/students/:id</code>.</li>
+      <li>The server checks the enrollment and that the record belongs to this student.</li>
+      <li><code>GradeBook.grade()</code> asks each criterion for its grade, recursively.</li>
+      <li>Every level returns its scores, formula and percentage.</li>
+      <li>The final percentage is matched to the 1.00 to 5.00 scale.</li>
+      <li>The page shows the same steps from raw score to final grade.</li>
+    </ol></div>
+    <div><h3>An instructor opens the statistics</h3><ol>
+      <li>The page loads the numbers from <code>GET /api/classes/:id/statistics</code>.</li>
+      <li>The image comes from <code>GET /api/classes/:id/chart</code>.</li>
+      <li>If the same counts were drawn before, the server sends the cached image.</li>
+      <li>Otherwise it asks QuickChart and saves the answer.</li>
+      <li>If QuickChart is slow or down, the API answers 503 and the page shows a message and the table.</li>
+    </ol></div>
+  </div>
+
+  <h2>Color legend and what is not built</h2>
+  <p>Green marks parts that run now, amber marks parts that are ready but not switched on, blue marks made-up data, and gray with a dashed circle marks plans.</p>
+  <ul>
+    <li><span class="tag planned">Planned</span> Email notices when grades change.</li>
+    <li><span class="tag planned">Planned</span> Password reset. An account with a forgotten password cannot be recovered yet.</li>
+    <li><span class="tag planned">Planned</span> A hosted database. On the free plan, new data is lost when the service restarts and only the sample data returns.</li>
+  </ul>
+</main>
+<script>
+  // The deployment parts are live only when this page is being served by Render.
+  if (location.hostname.endsWith(".onrender.com")) {
+    document.querySelectorAll("[data-deploy]").forEach((tag) => {
+      tag.textContent = "Live";
+      tag.className = "tag live";
+    });
+  }
+  if (location.protocol === "file:") document.getElementById("back").hidden = true;
+</script>
+</body>
+</html>
