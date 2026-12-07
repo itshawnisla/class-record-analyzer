@@ -9,7 +9,7 @@ from pipeline.base import ImportContext, PipelineStage
 REQUIRED_COLUMNS = ("student_no", "last_name", "first_name")
 STUDENT_NO = re.compile(r"[0-9]{2}-[A-Z]{2}-[0-9]{4}")
 NAME = re.compile(r"[^\W\d_][^\d_,;<>=+@]{0,59}")
-MISSING_MARKS = {"", "-", "na", "n/a", "abs", "absent"}
+MISSING_MARKS = {"", "-", "na", "n/a", "abs", "absent", "missed"}
 
 
 def check_header(header: list, assessments: list) -> None:
