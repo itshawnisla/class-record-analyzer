@@ -67,6 +67,32 @@ class TestAccounts(AppTestCase):
         guard.clear("isay")
         guard.check("isay")
 
+    def test_change_password_signs_out_other_devices(self):
+        phone = self.register("teacher")
+        laptop = self.app.test_client()
+        laptop.post("/api/session", json={"username": "teacher", "password": PASSWORD})
+        url, new = "/api/users/me/password", "a-new-password"
+        self.assertEqual(phone.get("/account").status_code, 200)
+        response = phone.put(url, json={"current_password": PASSWORD, "new_password": new})
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(phone.get("/api/users/me").status_code, 200)
+        self.assertEqual(laptop.get("/api/users/me").status_code, 401)
+        for password, status in ((PASSWORD, 401), (new, 201)):
+            with self.subTest(status=status):
+                answer = laptop.post("/api/session", json={"username": "teacher", "password": password})
+                self.assertEqual(answer.status_code, status)
+
+    def test_change_password_errors(self):
+        url = "/api/users/me/password"
+        teacher = self.register("teacher")
+        for current, new, status in (("wrong-password", "a-new-password", 403), (PASSWORD, "1234567", 400),
+                                     (PASSWORD, PASSWORD, 400), (None, "a-new-password", 400),
+                                     (PASSWORD, None, 400)):
+            with self.subTest(current=current, new=new):
+                response = teacher.put(url, json={"current_password": current, "new_password": new})
+                self.assertEqual(response.status_code, status)
+        self.assertEqual(self.app.test_client().put(url, json={}).status_code, 401)
+
     def test_requests_from_another_site_are_blocked(self):
         response = self.app.test_client().post("/api/session", json={}, headers={"Origin": "https://evil.example"})
         self.assertEqual(response.status_code, 403)

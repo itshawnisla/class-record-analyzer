@@ -28,7 +28,7 @@ Users: **instructors**, who manage classes and scores, and **students**, who see
 | The student's own step-by-step computation | ![Student grade](docs/screenshots/student-grade.png) |
 | The same page on a phone | <img src="docs/screenshots/student-phone.png" alt="Student grade on a phone" width="240"> |
 
-Instructors can also add, edit and remove students, download a CSV template, and export the grade report. Students join a class with its class code and can print their report.
+Instructors can also add, edit and remove students, download a CSV template, and export the grade report. Students join a class with its class code and can print their report. Every user can change their password by clicking their name.
 
 ### How a grade is computed
 
@@ -151,6 +151,7 @@ Bodies are JSON. Every error has the form `{"error": "message"}`. Status codes: 
 | GET | `/api/health` | Is the server working | – | `{"status":"ok"}` | Anyone |
 | POST | `/api/users` | Create an account | `{"role":"student","username":"isay","password":"…","first_name":"Isay","last_name":"Ramos","student_no":"23-LN-0100"}` | 201 `{"id":81,"username":"isay","full_name":"Isay Ramos","role":"student"}` | Anyone |
 | GET | `/api/users/me` | The signed-in user | – | `{"id":1,"username":"student01",…}` | Any user |
+| PUT | `/api/users/me/password` | Change password; signs out other devices | `{"current_password":"…","new_password":"…"}` | 204 | Any user |
 | POST | `/api/session` | Sign in | `{"username":"…","password":"…"}` | 201 `{"id":1,…}` | Anyone |
 | DELETE | `/api/session` | Sign out | – | 204 | Anyone |
 | GET | `/api/classes` | Own classes | – | `[{"id":1,"course_code":"ELEC 4",…}]` | Any user |
@@ -274,7 +275,7 @@ Sample files in `data/raw`: `scores_sample.csv` has 27 rows, 3 of them with mist
 python -m unittest discover -s tests -v
 ```
 
-76 tests cover every pipeline stage (positive, negative and boundary cases), class methods and overridden methods, custom exceptions, API status codes and permissions, the sample data, and QuickChart replaced with a fake. Full output: [docs/test-results.txt](docs/test-results.txt).
+78 tests cover every pipeline stage (positive, negative and boundary cases), class methods and overridden methods, custom exceptions, API status codes and permissions, the sample data, and QuickChart replaced with a fake. Full output: [docs/test-results.txt](docs/test-results.txt).
 
 ![Test results](docs/screenshots/test-results.png)
 
@@ -312,7 +313,7 @@ The `/compare` page shows this comparison in the system. The slop version is in 
 | Accessibility | Pale text, clickable divs, no labels | Labels, keyboard tabs, visible focus, readable contrast |
 | Responsiveness | Fixed four-column grid that overflows on a phone | The layout wraps; wide tables scroll inside their own box |
 | Performance | Loads a UI library and icon font from a CDN | One stylesheet, small scripts, cached charts |
-| Tests | None; passes 1 of 10 checks | 76 tests; passes 10 of 10 checks |
+| Tests | None; passes 1 of 10 checks | 78 tests; passes 10 of 10 checks |
 | Documentation | None | README, pipeline diagram and architecture page |
 
 Proof: `python ai-slop/compare_tests.py` runs the same ten checks on both. Output: [docs/slop-test-results.txt](docs/slop-test-results.txt).

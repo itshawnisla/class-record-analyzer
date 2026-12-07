@@ -20,7 +20,7 @@
     </nav>
     {% if g.user %}
     <div class="who">
-      <span>{{ g.user.full_name }}, {{ g.user.role }}</span>
+      <a href="/account" title="Change password">{{ g.user.full_name }}, {{ g.user.role }}</a>
       <button type="button" class="quiet" id="sign-out">Sign out</button>
     </div>
     {% endif %}

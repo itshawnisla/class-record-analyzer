@@ -31,6 +31,13 @@ def register():
     return render_template("register.html")
 
 
+@pages.get("/account")
+def account():
+    if g.user is None:
+        return redirect(url_for("pages.home"))
+    return render_template("account.html")
+
+
 @pages.get("/classes")
 def class_list():
     if g.user is None:
