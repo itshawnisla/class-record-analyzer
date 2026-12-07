@@ -49,6 +49,16 @@ def show_me():
     return jsonify(accounts.public_user(require_user()))
 
 
+@api.put("/users/me/password")
+def update_password():
+    user = require_user()
+    data = json_body()
+    key = accounts.change_password(get_db(), current_app.extensions["login_guard"], user,
+                                   data.get("current_password"), data.get("new_password"))
+    start_session({"session_key": key})
+    return "", 204
+
+
 @api.post("/session")
 def create_session():
     data = json_body()

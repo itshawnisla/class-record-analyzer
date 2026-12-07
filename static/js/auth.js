@@ -1,7 +1,8 @@
-import { api, onSubmit } from "./common.js";
+import { api, onSubmit, toast } from "./common.js";
 
 const login = document.getElementById("login-form");
 const register = document.getElementById("register-form");
+const password = document.getElementById("password-form");
 
 if (login) {
   onSubmit(login, async (values) => {
@@ -20,5 +21,17 @@ if (register) {
   onSubmit(register, async (values) => {
     await api("/users", { method: "POST", body: values });
     location.href = "/classes";
+  });
+}
+
+if (password) {
+  onSubmit(password, async (values, form) => {
+    if (values.new_password !== values.repeat_password) throw new Error("The two new passwords are not the same.");
+    await api("/users/me/password", {
+      method: "PUT",
+      body: { current_password: values.current_password, new_password: values.new_password },
+    });
+    form.reset();
+    toast("Password changed");
   });
 }

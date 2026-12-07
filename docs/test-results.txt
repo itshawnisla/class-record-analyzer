@@ -1,3 +1,5 @@
+test_change_password_errors (test_api.TestAccounts.test_change_password_errors) ... ok
+test_change_password_signs_out_other_devices (test_api.TestAccounts.test_change_password_signs_out_other_devices) ... ok
 test_duplicates (test_api.TestAccounts.test_duplicates) ... ok
 test_imported_student_needs_the_class_code_to_claim (test_api.TestAccounts.test_imported_student_needs_the_class_code_to_claim) ... ok
 test_instructor_code (test_api.TestAccounts.test_instructor_code) ... ok
@@ -76,6 +78,6 @@ test_wrong_headers_stop_the_run (test_pipeline.TestValidate.test_wrong_headers_s
 test_counts_and_running_twice (test_seed.TestSeed.test_counts_and_running_twice) ... ok
 
 ----------------------------------------------------------------------
-Ran 76 tests in 13.024s
+Ran 78 tests in 32.985s
 
 OK

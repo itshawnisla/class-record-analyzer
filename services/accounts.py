@@ -50,6 +50,11 @@ def create_user(db, username, full_name, role, password, student_id=None) -> int
     return cursor.lastrowid
 
 
+def check_new_password(password) -> None:
+    if not isinstance(password, str) or not 8 <= len(password) <= 128:
+        raise ValidationError("Password must be 8 to 128 characters long.")
+
+
 def register(db, data: dict, instructor_code: str) -> dict:
     """Create an account from the sign-up form and return it."""
     fields = {key: data.get(key) or "" for key in
@@ -59,8 +64,7 @@ def register(db, data: dict, instructor_code: str) -> dict:
         raise ValidationError("Every field must be text.")
     if not USERNAME.fullmatch(fields["username"]):
         raise ValidationError("Username must be 4 to 30 letters, numbers, dots, dashes or underscores.")
-    if not 8 <= len(fields["password"]) <= 128:
-        raise ValidationError("Password must be 8 to 128 characters long.")
+    check_new_password(fields["password"])
 
     role = fields["role"]
     if role not in ("instructor", "student"):
@@ -122,6 +126,28 @@ def login(db, guard: LoginGuard, username, password) -> dict:
         raise NotLoggedInError("Wrong username or password.")
     guard.clear(username)
     return dict(user)
+
+
+def change_password(db, guard: LoginGuard, user: dict, current, new) -> str:
+    """Save a new password and return a new session key.
+
+    The old key stops working, so every other device is signed out.
+    """
+    if not isinstance(current, str) or not current:
+        raise ValidationError("Enter your current password.")
+    check_new_password(new)
+    guard.check(user["username"])
+    if not check_password_hash(user["password_hash"], current):
+        guard.record_failure(user["username"])
+        raise ForbiddenError("The current password is wrong.")
+    if new == current:
+        raise ValidationError("The new password must be different from the current one.")
+    guard.clear(user["username"])
+    session_key = secrets.token_hex(16)
+    with db:
+        db.execute("UPDATE users SET password_hash = ?, session_key = ? WHERE id = ?",
+                   (generate_password_hash(new), session_key, user["id"]))
+    return session_key
 
 
 def public_user(user: dict) -> dict:

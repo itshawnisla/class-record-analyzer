@@ -60,6 +60,6 @@ Kung may kumuha na, ibig sabihin ay naibigay na ang quiz at wala kang score. Kun
 
 ## Mga limitasyon na dapat alam ninyo
 
-- Walang password reset at email notice.
+- Napapalitan ang password kapag naka-sign in, pero walang reset kapag nakalimutan. Wala ring email notice.
 - Nawawala ang bagong data kapag nag-restart ang free Render service; sample data lang ang bumabalik.
 - Ang point scale sa `models/scale.py` ay dapat ikumpara sa opisyal na table ng registrar.
