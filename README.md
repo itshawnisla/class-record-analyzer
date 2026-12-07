@@ -190,8 +190,8 @@ Payments: none. This system does not collect money.
 ## 10. Installation and run
 
 ```
-git clone <repository URL>
-cd <repository folder>
+git clone https://github.com/itshawnisla/class-record-analyzer.git
+cd class-record-analyzer
 python -m venv .venv
 .venv\Scripts\activate          (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
@@ -275,7 +275,7 @@ Sample files in `data/raw`: `scores_sample.csv` has 27 rows, 3 of them with mist
 python -m unittest discover -s tests -v
 ```
 
-78 tests cover every pipeline stage (positive, negative and boundary cases), class methods and overridden methods, custom exceptions, API status codes and permissions, the sample data, and QuickChart replaced with a fake. Full output: [docs/test-results.txt](docs/test-results.txt).
+88 tests cover every pipeline stage (positive, negative and boundary cases), class methods and overridden methods, custom exceptions, API status codes and permissions, the sample data, and QuickChart replaced with a fake. Full output: [docs/test-results.txt](docs/test-results.txt).
 
 ![Test results](docs/screenshots/test-results.png)
 
@@ -313,7 +313,7 @@ The `/compare` page shows this comparison in the system. The slop version is in 
 | Accessibility | Pale text, clickable divs, no labels | Labels, keyboard tabs, visible focus, readable contrast |
 | Responsiveness | Fixed four-column grid that overflows on a phone | The layout wraps; wide tables scroll inside their own box |
 | Performance | Loads a UI library and icon font from a CDN | One stylesheet, small scripts, cached charts |
-| Tests | None; passes 1 of 10 checks | 78 tests; passes 10 of 10 checks |
+| Tests | None; passes 1 of 10 checks | 88 tests; passes 10 of 10 checks |
 | Documentation | None | README, pipeline diagram and architecture page |
 
 Proof: `python ai-slop/compare_tests.py` runs the same ten checks on both. Output: [docs/slop-test-results.txt](docs/slop-test-results.txt).
