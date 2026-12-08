@@ -289,6 +289,8 @@ Platform: Render, free plan, set up by `render.yaml`.
 4. After the build, open the URL and test a sign-in, an import and the statistics chart.
 5. Put the URL at the top of this README and in the repository's About box.
 
+Later updates deploy by themselves: install the Render GitHub app on the repository and keep **Auto-Deploy** on **On Commit**. Every merge into `main` then rebuilds and restarts the live site, so do not merge right before or during a presentation.
+
 Free-plan limits:
 
 - The service sleeps after 15 minutes without visitors and needs about a minute to wake. Open it before presenting.
