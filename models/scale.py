@@ -3,7 +3,7 @@
 from decimal import ROUND_HALF_UP, Decimal
 
 # (lowest whole-number percentage, point grade), best grade first.
-# Check this against your registrar's table before real use.
+# Checked against the grading system in the PSU Student Handbook on Dec 8, 2026.
 POINT_SCALE = (
     (97, 1.00), (94, 1.25), (91, 1.50), (88, 1.75), (85, 2.00),
     (82, 2.25), (79, 2.50), (76, 2.75), (75, 3.00), (0, 5.00),
