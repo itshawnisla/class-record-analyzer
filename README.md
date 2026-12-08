@@ -2,7 +2,7 @@
 
 Imports class scores from CSV, computes transmuted grades with the instructor's own criteria, and shows students every step of the computation.
 
-**Live URL:** TODO: add the Render URL after deploying
+**Live URL:** https://class-record-analyzer.onrender.com (the first visit can take about a minute while the free service wakes up)
 
 ## 2. Problem, objectives and users
 
@@ -324,7 +324,7 @@ Proof: `python ai-slop/compare_tests.py` runs the same ten checks on both. Outpu
 |---|---|
 | Claude Code (Anthropic) | Wrote the application code, tests, sample data, interface, architecture page and this README from the case study requirements. It also wrote the slop version, as an example of unreviewed output |
 
-TODO: add what each member reviewed, changed and tested, and any other AI tool used.
+Changes made by the members are listed in section 17. The commit history and pull requests show who made each one.
 
 ## 17. Contributors
 
@@ -333,5 +333,5 @@ Section: IV-BSIT-A
 | Name | GitHub username | Role |
 |---|---|---|
 | Shawn Isla M. Dela Cruz | [itshawnisla](https://github.com/itshawnisla) | Project lead, repository and deployment |
-| Jericho M. Lao | TODO | TODO: fill in from merged pull requests |
-| Jean Toney Cantor | TODO | TODO: fill in from merged pull requests |
+| Jericho M. Lao | [yura0143](https://github.com/yura0143) | Validation: added `missed` as a missing-score mark ([PR #4](https://github.com/itshawnisla/class-record-analyzer/pull/4)) |
+| Jean Toney Cantor | [cantorjeantoney-code](https://github.com/cantorjeantoney-code) | Grading scale: source note in `models/scale.py` ([PR #5](https://github.com/itshawnisla/class-record-analyzer/pull/5)) |
