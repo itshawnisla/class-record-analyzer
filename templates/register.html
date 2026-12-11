@@ -15,17 +15,19 @@
     </div>
     <div data-role="student" class="stack">
       <label>Student number <input name="student_no" placeholder="23-LN-0001" aria-describedby="no-hint"></label>
-      <small id="no-hint">Two digits, campus letters, four digits.</small>
+      <small id="no-hint">Like 23-LN-0001. You may leave out the dashes: 23LN0001 works too.</small>
       <label>Class code (optional) <input name="class_code" autocapitalize="characters" aria-describedby="code-hint"></label>
-      <small id="code-hint">Needed only if your instructor has already added you to a class.</small>
+      <small id="code-hint">Needed only if your instructor already added your student number to a class. You can also join a class later.</small>
     </div>
     <div data-role="instructor" class="stack" hidden>
       <label>Instructor code <input name="instructor_code" type="password" autocomplete="off" aria-describedby="ins-hint"></label>
       <small id="ins-hint">Given by the system administrator, so students cannot sign up as instructors.</small>
     </div>
-    <label>Username <input name="username" autocomplete="username" autocapitalize="none" required></label>
+    <label>Username <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="user-hint" required></label>
+    <small id="user-hint">4 to 30 letters or numbers, no spaces. You will sign in with this.</small>
     <label>Password <input name="password" type="password" autocomplete="new-password" aria-describedby="pw-hint" required></label>
     <small id="pw-hint">At least 8 characters.</small>
+    <label class="check"><input type="checkbox" id="show-password"> Show password</label>
     <p class="form-error" role="alert"></p>
     <button class="primary">Create account</button>
   </form>

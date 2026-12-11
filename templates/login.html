@@ -1,16 +1,37 @@
 {% extends "base.html" %}
 {% block title %}Sign in{% endblock %}
 {% block main %}
-<div class="auth">
-  <h1>See how every grade was computed</h1>
-  <p>Instructors import scores from a CSV file. Students see each step from raw score to final grade.</p>
-  <form id="login-form" class="panel stack" novalidate>
-    <label>Username <input name="username" autocomplete="username" autocapitalize="none" required></label>
-    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-    <p class="form-error" role="alert"></p>
-    <button class="primary">Sign in</button>
-  </form>
-  <p>No account yet? <a href="/register">Create one</a></p>
+<div class="auth-split">
+  <div class="intro stack">
+    <h1>See how every grade was computed</h1>
+    <p class="lede">Instructors import scores from a CSV file and set their own criteria. Students sign in to see each step from raw score to final grade.</p>
+    <ul class="ticks">
+      <li><strong>Instructors</strong> manage classes, import scores and see class statistics.</li>
+      <li><strong>Students</strong> join a class with its code and see only their own grade.</li>
+    </ul>
+    <details class="panel demo">
+      <summary>Sample accounts for testing</summary>
+      <p>Made-up accounts from the seed script. The password of every one is <code>Sample!2026</code>.</p>
+      <table>
+        <thead><tr><th scope="col">Username</th><th scope="col">Role</th></tr></thead>
+        <tbody>
+          <tr><td><code>instructor01</code> to <code>instructor20</code></td><td>Instructor</td></tr>
+          <tr><td><code>student01</code> to <code>student60</code></td><td>Student</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </div>
+  <div class="stack">
+    <form id="login-form" class="panel stack" novalidate>
+      <h2>Sign in</h2>
+      <label>Username <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <label class="check"><input type="checkbox" id="show-password"> Show password</label>
+      <p class="form-error" role="alert"></p>
+      <button class="primary">Sign in</button>
+    </form>
+    <p>No account yet? <a href="/register">Create a student or instructor account</a></p>
+  </div>
 </div>
 {% endblock %}
 {% block scripts %}<script type="module" src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

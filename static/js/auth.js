@@ -4,6 +4,15 @@ const login = document.getElementById("login-form");
 const register = document.getElementById("register-form");
 const password = document.getElementById("password-form");
 
+const showPassword = document.getElementById("show-password");
+if (showPassword) {
+  showPassword.addEventListener("change", () => {
+    showPassword.form.querySelectorAll("input[name=password]").forEach((input) => {
+      input.type = showPassword.checked ? "text" : "password";
+    });
+  });
+}
+
 if (login) {
   onSubmit(login, async (values) => {
     await api("/session", { method: "POST", body: values });
