@@ -47,7 +47,8 @@ code { font-size: .9em; overflow-wrap: anywhere; }
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px;
   padding: 10px clamp(16px, 4vw, 40px); background: var(--sheet); border-bottom: 2px solid var(--green);
 }
-.brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.brand { font-weight: 700; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.brand img { display: block; border-radius: 5px; }
 nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 nav a { color: var(--soft); text-decoration: none; padding: 6px 0; }
 nav a:hover, nav a[aria-current] { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
@@ -85,6 +86,16 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .form-error { color: var(--red); font-weight: 600; }
 .form-error:empty { display: none; }
 .auth { width: min(100%, 460px); margin: 24px auto; display: grid; gap: 16px; }
+.auth-split { display: grid; gap: 28px 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; margin-top: 16px; }
+.auth-split .intro h1 { font-size: clamp(1.75rem, 3.5vw, 2.4rem); }
+.ticks { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.ticks li { padding-left: 28px; position: relative; }
+.ticks li::before { content: ""; position: absolute; left: 4px; top: .45em; width: 12px; height: 7px; border-left: 3px solid var(--green); border-bottom: 3px solid var(--green); transform: rotate(-45deg); }
+.demo { display: grid; gap: 10px; }
+.demo[open] summary { margin-bottom: 8px; }
+.demo table { margin-top: 8px; }
+label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+label.check input { width: 18px; height: 18px; min-height: 0; accent-color: var(--green); }
 .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px 24px; }
 .inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
 .inline .form-error { flex-basis: 100%; }
@@ -187,6 +198,18 @@ figcaption { color: var(--soft); font-size: .9rem; margin-top: 6px; }
   .flow li + li::before { content: "↓"; left: 16px; top: -27px; }
 }
 @media (max-width: 600px) {
+  /* Class lists turn into cards so the grade never hides behind a sideways scroll. */
+  .cards { background: none; border: 0; overflow: visible; }
+  .cards table, .cards tbody, .cards tr, .cards td { display: block; }
+  .cards thead { display: none; }
+  .cards tr { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 14px; margin-bottom: 12px; }
+  .cards td { display: flex; justify-content: space-between; gap: 12px; white-space: normal; padding: 6px 0; text-align: right; }
+  .cards td::before { content: attr(data-label); color: var(--soft); font-weight: 400; text-align: left; }
+  .cards td.course { display: block; text-align: left; border-bottom: 1px solid var(--rule); padding-bottom: 10px; }
+  .cards td.course::before { content: none; }
+  .cards tbody tr:last-child > * { border-bottom: 0; }
+  .cards tbody tr > td.course { border-bottom: 1px solid var(--rule); }
+  .cards tbody td:not(.course) { border-bottom: 0; }
   .who { margin-left: 0; width: 100%; justify-content: space-between; }
   .record th:first-child { max-width: 46vw; white-space: normal; }
   .criterion { grid-template-columns: minmax(0, 1fr) 70px; }

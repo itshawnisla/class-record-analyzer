@@ -8,6 +8,7 @@ test_login_guard_blocks_after_too_many_failures (test_api.TestAccounts.test_logi
 test_password_is_hashed (test_api.TestAccounts.test_password_is_hashed) ... ok
 test_register_login_and_logout (test_api.TestAccounts.test_register_login_and_logout) ... ok
 test_requests_from_another_site_are_blocked (test_api.TestAccounts.test_requests_from_another_site_are_blocked) ... ok
+test_student_number_typed_without_dashes_is_accepted (test_api.TestAccounts.test_student_number_typed_without_dashes_is_accepted) ... ok
 test_assessments (test_api.TestClasses.test_assessments) ... ok
 test_create_read_update_delete (test_api.TestClasses.test_create_read_update_delete) ... ok
 test_criteria_errors_change_nothing (test_api.TestClasses.test_criteria_errors_change_nothing) ... ok
@@ -61,6 +62,7 @@ test_rejects_unreadable_files (test_pipeline.TestAcquire.test_rejects_unreadable
 test_size_boundary (test_pipeline.TestAcquire.test_size_boundary) ... ok
 test_blank_and_absent_become_missing_but_zero_stays (test_pipeline.TestClean.test_blank_and_absent_become_missing_but_zero_stays) ... ok
 test_removes_duplicates_and_keeps_the_first (test_pipeline.TestClean.test_removes_duplicates_and_keeps_the_first) ... ok
+test_standard_student_no (test_pipeline.TestClean.test_standard_student_no) ... ok
 test_tidies_text_and_numbers (test_pipeline.TestClean.test_tidies_text_and_numbers) ... ok
 test_computes_grades (test_pipeline.TestProcess.test_computes_grades) ... ok
 test_import_changes_saved_student_and_keeps_others (test_pipeline.TestProcess.test_import_changes_saved_student_and_keeps_others) ... ok
@@ -88,6 +90,6 @@ test_wrong_headers_stop_the_run (test_pipeline.TestValidate.test_wrong_headers_s
 test_counts_and_running_twice (test_seed.TestSeed.test_counts_and_running_twice) ... ok
 
 ----------------------------------------------------------------------
-Ran 88 tests in 35.258s
+Ran 90 tests in 19.054s
 
 OK

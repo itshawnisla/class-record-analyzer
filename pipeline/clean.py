@@ -1,5 +1,7 @@
 """Stage 3. Put valid rows in one format and remove duplicate students."""
 
+import re
+
 from pipeline.base import ImportContext, PipelineStage
 from pipeline.validate import is_missing, parse_score
 
@@ -10,6 +12,17 @@ def tidy_name(text: str) -> str:
     if name.isupper() or name.islower():
         name = name.title()
     return name
+
+
+def standard_student_no(text: str) -> str:
+    """Accept common ways of typing a student number: '23ln0001' and '23 LN 0001' become '23-LN-0001'.
+
+    Anything else is only trimmed and capitalized, so the Validate rules still reject it.
+    """
+    compact = re.sub(r"[\s-]", "", text).upper()
+    if re.fullmatch(r"[0-9]{2}[A-Z]{2}[0-9]{4}", compact):
+        return f"{compact[:2]}-{compact[2:4]}-{compact[4:]}"
+    return text.strip().upper()
 
 
 def clean_row(row: dict, assessments: list) -> dict:

@@ -3,14 +3,17 @@ import { api, h, load, onSubmit, percent, point, remarkClass } from "./common.js
 const list = document.getElementById("class-list");
 const dialog = document.getElementById("class-dialog");
 
+// On a phone the "cards" table shows each row as a card, using data-label as the heading of each cell.
 const table = (headings, rows, label) =>
-  h("div", { class: "table-wrap", tabindex: "0", role: "region", "aria-label": label },
+  h("div", { class: "table-wrap cards", tabindex: "0", role: "region", "aria-label": label },
     h("table", {},
       h("thead", {}, h("tr", {}, headings.map(([text, number]) => h("th", { scope: "col", class: number && "num" }, text)))),
       h("tbody", {}, rows)));
 
+const cell = (label, className, text) => h("td", { class: className, "data-label": label }, text);
+
 const courseCell = (item) =>
-  h("td", {}, h("a", { href: `/classes/${item.id}` }, `${item.course_code} ${item.title}`),
+  h("td", { class: "course" }, h("a", { href: `/classes/${item.id}` }, `${item.course_code} ${item.title}`),
     h("br"), h("small", {}, `${item.section}, ${item.term}`));
 
 function instructorTable(items) {
@@ -18,20 +21,28 @@ function instructorTable(items) {
     return h("p", { class: "panel" }, "You have no classes yet. Choose New class to make one, then import your scores.");
   }
   return table([["Class"], ["Code"], ["Students", true], ["Average", true], ["Failing", true]],
-    items.map((item) => h("tr", {}, courseCell(item), h("td", {}, item.join_code),
-      h("td", { class: "num" }, String(item.students)), h("td", { class: "num" }, percent(item.average)),
-      h("td", { class: item.failed ? "num fail" : "num" }, String(item.failed)))), "Your classes");
+    items.map((item) => h("tr", {}, courseCell(item), cell("Code", undefined, item.join_code),
+      cell("Students", "num", String(item.students)), cell("Average", "num", percent(item.average)),
+      cell("Failing", item.failed ? "num fail" : "num", String(item.failed)))), "Your classes");
 }
 
 function studentTable(items) {
   if (!items.length) {
     return h("p", { class: "panel" }, "You are not in a class yet. Ask your instructor for the class code and enter it above.");
   }
-  return table([["Class"], ["Instructor"], ["Percentage", true], ["Grade", true], ["Remark"]],
-    items.map((item) => h("tr", {}, courseCell(item), h("td", {}, item.instructor),
-      h("td", { class: "num" }, percent(item.percent)), h("td", { class: "num" }, point(item.point)),
-      h("td", { class: remarkClass(item.remark) },
-        item.remark + (item.percent !== null && !item.complete ? " so far" : "")))), "My grades");
+  // Only finished grades count as passed or failed; the rest are still in progress.
+  const graded = items.filter((item) => item.point !== null && item.complete);
+  const passed = graded.filter((item) => item.remark === "Passed").length;
+  const summary = h("dl", { class: "figures" },
+    h("div", {}, h("dt", {}, "Classes"), h("dd", {}, String(items.length))),
+    h("div", {}, h("dt", {}, "Passed"), h("dd", { class: "pass" }, String(passed))),
+    h("div", {}, h("dt", {}, "Failed"), h("dd", { class: graded.length - passed ? "fail" : undefined }, String(graded.length - passed))),
+    h("div", {}, h("dt", {}, "Still in progress"), h("dd", {}, String(items.length - graded.length))));
+  return [summary, table([["Class"], ["Instructor"], ["Percentage", true], ["Grade", true], ["Remark"]],
+    items.map((item) => h("tr", {}, courseCell(item), cell("Instructor", undefined, item.instructor),
+      cell("Percentage", "num", percent(item.percent)), cell("Grade", "num", point(item.point)),
+      cell("Remark", remarkClass(item.remark),
+        item.remark + (item.percent !== null && !item.complete ? " so far" : "")))), "My grades")];
 }
 
 load(list, async () => (dialog ? instructorTable : studentTable)(await api("/classes")));

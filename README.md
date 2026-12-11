@@ -30,6 +30,8 @@ Users: **instructors**, who manage classes and scores, and **students**, who see
 
 Instructors can also add, edit and remove students, download a CSV template, and export the grade report. Students join a class with its class code and can print their report. Every user can change their password by clicking their name.
 
+Students create their own account on the sign-up page. The student number may be typed with or without dashes (`23LN0001` is saved as `23-LN-0001`). The sign-in page lists the sample accounts the panel can use. On a phone, the class lists turn into cards so the grade is always visible.
+
 ### How a grade is computed
 
 1. For each criterion, scores and highest scores are added up, then transmuted. Base-50 example: `35 / 45 × 50 + 50 = 88.89`.
@@ -275,7 +277,7 @@ Sample files in `data/raw`: `scores_sample.csv` has 27 rows, 3 of them with mist
 python -m unittest discover -s tests -v
 ```
 
-88 tests cover every pipeline stage (positive, negative and boundary cases), class methods and overridden methods, custom exceptions, API status codes and permissions, the sample data, and QuickChart replaced with a fake. Full output: [docs/test-results.txt](docs/test-results.txt).
+90 tests cover every pipeline stage (positive, negative and boundary cases), class methods and overridden methods, custom exceptions, API status codes and permissions, the sample data, and QuickChart replaced with a fake. Full output: [docs/test-results.txt](docs/test-results.txt).
 
 ![Test results](docs/screenshots/test-results.png)
 
@@ -315,7 +317,7 @@ The `/compare` page shows this comparison in the system. The slop version is in 
 | Accessibility | Pale text, clickable divs, no labels | Labels, keyboard tabs, visible focus, readable contrast |
 | Responsiveness | Fixed four-column grid that overflows on a phone | The layout wraps; wide tables scroll inside their own box |
 | Performance | Loads a UI library and icon font from a CDN | One stylesheet, small scripts, cached charts |
-| Tests | None; passes 1 of 10 checks | 88 tests; passes 10 of 10 checks |
+| Tests | None; passes 1 of 10 checks | 90 tests; passes 10 of 10 checks |
 | Documentation | None | README, pipeline diagram and architecture page |
 
 Proof: `python ai-slop/compare_tests.py` runs the same ten checks on both. Output: [docs/slop-test-results.txt](docs/slop-test-results.txt).
