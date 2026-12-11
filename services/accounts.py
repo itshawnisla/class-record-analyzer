@@ -10,7 +10,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from models.errors import (ConflictError, ForbiddenError, NotLoggedInError,
                            TooManyAttemptsError, ValidationError)
-from pipeline.clean import tidy_name
+from pipeline.clean import standard_student_no, tidy_name
 from pipeline.validate import check_student
 from services import records
 
@@ -62,6 +62,7 @@ def register(db, data: dict, instructor_code: str) -> dict:
                "student_no", "class_code", "instructor_code")}
     if not all(isinstance(value, str) for value in fields.values()):
         raise ValidationError("Every field must be text.")
+    fields["username"] = fields["username"].strip()
     if not USERNAME.fullmatch(fields["username"]):
         raise ValidationError("Username must be 4 to 30 letters, numbers, dots, dashes or underscores.")
     check_new_password(fields["password"])
@@ -70,7 +71,7 @@ def register(db, data: dict, instructor_code: str) -> dict:
     if role not in ("instructor", "student"):
         raise ValidationError("Choose a role: instructor or student.")
     # An instructor has no student number, so use one that always passes the check.
-    number = fields["student_no"].strip().upper() if role == "student" else "00-XX-0000"
+    number = standard_student_no(fields["student_no"]) if role == "student" else "00-XX-0000"
     check_student(number, fields["last_name"], fields["first_name"])
     last_name, first_name = tidy_name(fields["last_name"]), tidy_name(fields["first_name"])
 

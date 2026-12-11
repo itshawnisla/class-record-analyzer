@@ -4,7 +4,7 @@ from flask import Blueprint, Response, current_app, g, jsonify, request, session
 
 from models.errors import ConflictError, ForbiddenError, ValidationError
 from models.statistics import summarize
-from pipeline.clean import tidy_name
+from pipeline.clean import standard_student_no, tidy_name
 from pipeline.run import import_scores
 from pipeline.validate import check_student
 from routes.access import get_db, json_body, own_class, require_user, visible_class
@@ -160,8 +160,9 @@ def add_student(class_id):
     values = [data.get(key) for key in ("student_no", "last_name", "first_name")]
     if not all(isinstance(value, str) for value in values):
         raise ValidationError("Student number, last name and first name are required.")
+    values[0] = standard_student_no(values[0])
     check_student(*values)
-    number, last_name, first_name = values[0].strip().upper(), tidy_name(values[1]), tidy_name(values[2])
+    number, last_name, first_name = values[0], tidy_name(values[1]), tidy_name(values[2])
     db = get_db()
     with db:
         student_id = records.find_or_create_student(db, number, last_name, first_name)

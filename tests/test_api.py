@@ -39,6 +39,12 @@ class TestAccounts(AppTestCase):
                 self.assertEqual(response.status_code, 400)
                 self.assertEqual(list(response.get_json()), ["error"])
 
+    def test_student_number_typed_without_dashes_is_accepted(self):
+        response = self.sign_up(student_no=" 23ln0007 ", username=" isay ")
+        self.assertEqual(response.status_code, 201, response.get_json())
+        saved = self.open_db().execute("SELECT student_no FROM students").fetchone()[0]
+        self.assertEqual(saved, "23-LN-0007")
+
     def test_duplicates(self):
         self.sign_up()
         self.assertEqual(self.sign_up(student_no="23-LN-0002").status_code, 409)

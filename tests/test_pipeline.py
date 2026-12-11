@@ -12,7 +12,7 @@ from models.transmutation import get_transmuter
 from pipeline import run as runner
 from pipeline.acquire import MAX_BYTES, AcquireStage, read_bytes, read_csv
 from pipeline.base import ImportContext, PipelineStage
-from pipeline.clean import CleanStage, tidy_name
+from pipeline.clean import CleanStage, standard_student_no, tidy_name
 from pipeline.process import ProcessStage, merge_students
 from pipeline.serve import ServeStage
 from pipeline.store import StoreStage
@@ -100,6 +100,15 @@ class TestClean(unittest.TestCase):
         self.assertEqual((row["student_no"], row["last_name"], row["first_name"], row["scores"]),
                          ("23-LN-0001", "Ramos", "Isay Mae", {1: 18.5}))
         self.assertEqual(tidy_name("McArthur"), "McArthur")
+
+    def test_standard_student_no(self):
+        # positive: missing dashes and small letters are fixed
+        self.assertEqual(standard_student_no("23ln0001"), "23-LN-0001")
+        self.assertEqual(standard_student_no(" 23 LN 0001 "), "23-LN-0001")
+        # boundary: an already correct number stays the same
+        self.assertEqual(standard_student_no("23-LN-0001"), "23-LN-0001")
+        # negative: a wrong length is left for Validate to reject
+        self.assertEqual(standard_student_no("23-ln-00011"), "23-LN-00011")
 
     def test_removes_duplicates_and_keeps_the_first(self):
         ctx = self.clean("23-LN-0001,Ramos,Isay,18\n23-ln-0001,Ramos,Isay,5\n")
