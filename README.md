@@ -21,12 +21,14 @@ Users: **instructors**, who manage classes and scores, and **students**, who see
 
 | Feature | Screenshot |
 |---|---|
-| Class record with scores, percentages and point grades | ![Class record](docs/screenshots/class-record.png) |
-| CSV import that lists skipped rows and reasons | ![Import](docs/screenshots/import.png) |
+| Class record with scores, percentages, point grades and INC | ![Class record](docs/screenshots/class-record.png) |
+| CSV or Excel import that lists skipped rows and reasons | ![Import](docs/screenshots/import.png) |
 | Grading criteria that can be nested, and assessments | ![Setup](docs/screenshots/setup.png) |
-| Class statistics and grade distribution | ![Statistics](docs/screenshots/statistics.png) |
+| Class statistics, grade distribution and INC count | ![Statistics](docs/screenshots/statistics.png) |
 | The student's own step-by-step computation | ![Student grade](docs/screenshots/student-grade.png) |
 | The same page on a phone | <img src="docs/screenshots/student-phone.png" alt="Student grade on a phone" width="240"> |
+| An INC grade: what is missing and the class standing | ![INC grade](docs/screenshots/inc-grade.png) |
+| The printable Report of Grades with the PSU logo | ![Report of grades](docs/screenshots/print-grades.png) |
 
 Instructors can also add, edit and remove students, download a CSV or Excel template, and export the grade report. Students join a class with its class code and can print their report. Every user can change their password by clicking their name.
 
