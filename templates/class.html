@@ -21,7 +21,9 @@
     <div class="toolbar">
       <label class="search">Find a student <input id="filter" type="search" placeholder="Name or number"></label>
       <button type="button" id="add-student">Add student</button>
-      <a class="button" href="/api/classes/{{ record.id }}/report.csv">Export grades</a>
+      <a class="button" href="/api/classes/{{ record.id }}/report.xlsx">Export to Excel</a>
+      <a class="button" href="/api/classes/{{ record.id }}/report.csv">Export CSV</a>
+      <a class="button" href="/classes/{{ record.id }}/print">Print grades</a>
     </div>
     <div id="record-table" aria-busy="true"><p class="muted">Loading the class record…</p></div>
   </section>
@@ -31,8 +33,9 @@
       <form id="import-form" class="panel stack" novalidate>
         <h2>Import scores</h2>
         <p>Use the template so the columns match this class. It already has your class list and saved scores.</p>
-        <p><a href="/api/classes/{{ record.id }}/template.csv">Download the template</a></p>
-        <label>Scores file (.csv, up to 1 MB) <input type="file" name="file" accept=".csv"></label>
+        <p>Download the template: <a href="/api/classes/{{ record.id }}/template.xlsx">Excel (.xlsx)</a> or <a href="/api/classes/{{ record.id }}/template.csv">CSV</a></p>
+        <p class="muted">Leave a score blank, or type <code>INC</code>, when the student has not submitted it yet.</p>
+        <label>Scores file (.csv or .xlsx, up to 1 MB) <input type="file" name="file" accept=".csv,.xlsx"></label>
         <p class="form-error" role="alert"></p>
         <button class="primary">Import file</button>
       </form>

@@ -8,7 +8,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 from models.errors import ValidationError
-from models.scale import remark_for, round_half_up, to_point
+from models.scale import INCOMPLETE, PASSING_POINT, remark_for, round_half_up, to_point
 from models.transmutation import Transmuter
 
 MAX_DEPTH = 3
@@ -121,15 +121,35 @@ class GradeBook:
         self._rule = rule
 
     def grade(self, student: Student, given: set) -> dict:
-        breakdown = self._root.compute(student.scores, given, self._rule)
+        scores = student.scores
+        breakdown = self._root.compute(scores, given, self._rule)
+        missing = sorted(missing_items(breakdown))
         result = {"percent": None, "point": None, "remark": "No grade yet",
-                  "complete": breakdown["complete"], "breakdown": breakdown}
-        if breakdown["percent"] is not None:
-            # The point comes from the 2-decimal value, so it agrees with what is shown.
-            result["percent"] = round_half_up(breakdown["percent"], 2)
-            result["point"] = to_point(result["percent"])
-            result["remark"] = remark_for(result["point"])
+                  "complete": breakdown["complete"], "breakdown": breakdown,
+                  "missing": missing, "standing": None}
+        if breakdown["percent"] is None:
+            return result
+        # The point comes from the 2-decimal value, so it agrees with what is shown.
+        result["percent"] = round_half_up(breakdown["percent"], 2)
+        result["point"] = to_point(result["percent"])
+        result["remark"] = remark_for(result["point"])
+        if missing:
+            # Class standing: the same computation with this student's missing work left out.
+            submitted = {item for item in given if item in scores}
+            standing = self._root.compute(scores, submitted, self._rule)["percent"]
+            if standing is not None:
+                result["standing"] = round_half_up(standing, 2)
+                if to_point(result["standing"]) <= PASSING_POINT:
+                    result["remark"] = INCOMPLETE
         return result
+
+
+def missing_items(node: dict) -> set:
+    """Names of the assessments this student has no score in. Recursive, like the tree."""
+    names = {item["name"] for item in node["items"] if item["score"] is None}
+    for child in node["children"]:
+        names |= missing_items(child)
+    return names
 
 
 def validate_criteria(nodes, depth: int = 1) -> None:

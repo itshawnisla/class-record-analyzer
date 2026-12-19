@@ -83,7 +83,10 @@ export function toast(message) {
 export const point = (value) => (value === null ? "–" : value.toFixed(2));
 // The tiny amount makes toFixed() round 0.005 up, the same as the server.
 export const percent = (value) => (value === null ? "–" : `${(value + 1e-9).toFixed(2)}%`);
-export const remarkClass = (remark) => ({ Passed: "pass", Failed: "fail" })[remark] ?? "muted";
+export const remarkClass = (remark) => ({ Passed: "pass", Failed: "fail", Incomplete: "inc" })[remark] ?? "muted";
+/** The grade column: INC for an incomplete grade, otherwise the point grade. */
+export const gradeText = (value, remark) => (remark === "Incomplete" ? "INC" : point(value));
+export const remarkText = (remark) => (remark === "Incomplete" ? "INC (Incomplete)" : remark);
 
 document.querySelectorAll("dialog [data-close]").forEach((button) => {
   button.addEventListener("click", () => button.closest("dialog").close());

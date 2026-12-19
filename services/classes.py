@@ -97,7 +97,8 @@ def list_classes(db, user: dict) -> list:
             "SELECT c.*, u.full_name AS instructor,"
             " (SELECT COUNT(*) FROM enrollments e WHERE e.class_id = c.id) AS students,"
             " (SELECT AVG(percent) FROM grades g WHERE g.class_id = c.id) AS average,"
-            " (SELECT COUNT(*) FROM grades g WHERE g.class_id = c.id AND g.remark = 'Failed') AS failed"
+            " (SELECT COUNT(*) FROM grades g WHERE g.class_id = c.id AND g.remark = 'Failed') AS failed,"
+            " (SELECT COUNT(*) FROM grades g WHERE g.class_id = c.id AND g.remark = 'Incomplete') AS incomplete"
             " FROM classes c JOIN users u ON u.id = c.instructor_id"
             " WHERE c.instructor_id = ? ORDER BY c.id DESC", (user["id"],))
         return [dict(row) for row in rows]

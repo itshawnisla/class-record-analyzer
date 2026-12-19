@@ -10,6 +10,10 @@ POINT_SCALE = (
 )
 PASSING_POINT = 3.00
 
+# INC: some requirements are missing, but the work submitted so far is passing.
+# The instructor enters the missing scores later and the grade is computed again.
+INCOMPLETE = "Incomplete"
+
 
 def round_half_up(value: float, places: int = 0) -> float:
     """Round 0.5 upward. Python's round() would turn 84.5 into 84."""
@@ -32,3 +36,10 @@ def to_point(percent: float) -> float:
 
 def remark_for(point: float) -> str:
     return "Passed" if point <= PASSING_POINT else "Failed"
+
+
+def grade_label(point, remark: str) -> str:
+    """What the grade column shows: INC for an incomplete grade, else the point."""
+    if remark == INCOMPLETE:
+        return "INC"
+    return "" if point is None else f"{point:.2f}"

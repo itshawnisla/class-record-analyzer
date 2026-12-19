@@ -11,6 +11,8 @@
   --on-green: #ffffff;
   --red: #b3261e;
   --red-band: #fbe9e7;
+  --amber: #8a5a00;
+  --amber-band: #fff4d6;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -24,6 +26,8 @@
     --on-green: #0d1f17;
     --red: #ff9c92;
     --red-band: #3b201d;
+    --amber: #f2c46b;
+    --amber-band: #3a2e14;
   }
 }
 * { box-sizing: border-box; }
@@ -117,6 +121,8 @@ tbody th { font-weight: 600; }
 .prose td { white-space: normal; min-width: 220px; }
 .pass { color: var(--green); font-weight: 600; }
 .fail { color: var(--red); font-weight: 600; }
+.inc { color: var(--amber); font-weight: 600; }
+.inc-note { background: var(--amber-band); }
 .record th:first-child { position: sticky; left: 0; z-index: 1; background: var(--sheet); border-right: 2px solid var(--green); }
 .record thead th:first-child { background: var(--band); }
 .record th, .record td { padding-inline: 9px; }
@@ -215,8 +221,46 @@ figcaption { color: var(--soft); font-size: .9rem; margin-top: 6px; }
   .criterion { grid-template-columns: minmax(0, 1fr) 70px; }
   .criterion-tools { grid-column: 1 / -1; }
 }
+/* Letterhead and the report of grades */
+.print-only { display: none; }
+.letterhead { display: flex; align-items: center; justify-content: center; gap: 18px; text-align: center; padding-bottom: 12px; border-bottom: 3px double var(--green); }
+.letterhead img { width: 84px; height: 84px; object-fit: contain; }
+.letterhead p { font-size: .92rem; }
+.letterhead .school { font-size: 1.35rem; font-weight: 700; letter-spacing: .04em; color: var(--green); font-family: "Times New Roman", Georgia, serif; }
+.sheet-print { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: clamp(16px, 4vw, 40px); display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.sheet-title { text-align: center; font-size: 1.25rem; letter-spacing: .08em; }
+.sheet-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 24px; margin: 0; }
+.sheet-info div { display: flex; gap: 8px; border-bottom: 1px solid var(--rule); padding: 4px 0; }
+.sheet-info dt { font-weight: 600; min-width: 84px; }
+.sheet-info dd { margin: 0; }
+.sheet-scroll { overflow-x: auto; }
+.sheet-table th, .sheet-table td { border: 1px solid var(--rule); padding: 6px 10px; }
+.sheet-table thead th { color: var(--ink); text-transform: uppercase; font-size: .78rem; letter-spacing: .03em; }
+.sheet-table .is-fail td:nth-last-child(-n+2) { color: var(--red); font-weight: 600; }
+.sheet-table .is-inc td:nth-last-child(-n+2) { color: var(--amber); font-weight: 600; }
+.missing-list { display: block; font-size: .78rem; white-space: normal; }
+.sheet-summary { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.sheet-summary th, .sheet-summary td { padding: 4px 10px; }
+.legend { display: grid; gap: 4px; font-size: .88rem; }
+.signatures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 36px; text-align: center; font-size: .9rem; }
+.signatures .line { display: block; min-height: 1.5em; border-bottom: 1px solid var(--ink); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; }
+.printed { font-size: .8rem; color: var(--soft); text-align: right; }
+@media (max-width: 600px) {
+  .sheet-summary, .signatures { grid-template-columns: 1fr; }
+}
+
 @media print {
+  @page { size: auto; margin: 12mm; }
   .topbar, .no-print, #toast, .skip { display: none !important; }
-  body, .panel { background: #fff; color: #000; }
-  main { padding: 0; }
+  .print-only { display: block; margin-bottom: 16px; }
+  body, .panel, .sheet-print { background: #fff; color: #000; }
+  main { padding: 0; max-width: none; }
+  .sheet-print { border: 0; padding: 0; gap: 12px; }
+  .sheet-scroll { overflow: visible; }
+  .sheet-table th, .sheet-table td { border-color: #555; padding: 3px 6px; font-size: 10pt; }
+  .sheet-table thead { display: table-header-group; }
+  .sheet-table tr { break-inside: avoid; }
+  .letterhead { border-bottom-color: #000; }
+  .letterhead .school, .pass, .fail, .inc { color: #000 !important; }
+  .signatures { break-inside: avoid; }
 }

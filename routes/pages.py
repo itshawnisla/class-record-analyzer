@@ -2,10 +2,13 @@
 
 from flask import Blueprint, current_app, g, redirect, render_template, send_from_directory, url_for
 
-from models.scale import POINT_SCALE
+from datetime import date
+
+from models.scale import INCOMPLETE, POINT_SCALE, grade_label
 from models.transmutation import TRANSMUTERS
-from routes.access import get_db, visible_class
-from services import runs
+from routes.access import get_db, own_class, visible_class
+from services import records, runs
+from services.school import letterhead
 
 pages = Blueprint("pages", __name__)
 
@@ -51,8 +54,29 @@ def class_page(class_id):
         return redirect(url_for("pages.home"))
     record = visible_class(class_id)
     if g.user["role"] == "student":
-        return render_template("grade.html", record=record, scale=POINT_SCALE)
+        return render_template("grade.html", record=record, scale=POINT_SCALE, school=letterhead())
     return render_template("class.html", record=record, transmuters=TRANSMUTERS.values())
+
+
+@pages.get("/classes/<int:class_id>/print")
+def print_grades(class_id):
+    """The report of grades in a format ready to print or save as PDF."""
+    if g.user is None:
+        return redirect(url_for("pages.home"))
+    own_class(class_id)
+    db = get_db()
+    results = sorted(records.compute_class(db, class_id), key=lambda pair: pair[0].full_name)
+    rows, counts = [], {"Passed": 0, "Failed": 0, INCOMPLETE: 0, "No grade yet": 0}
+    for student, grade in results:
+        counts[grade["remark"]] = counts.get(grade["remark"], 0) + 1
+        rows.append({"student_no": student.student_no, "name": student.full_name,
+                     "percent": grade["percent"], "grade": grade_label(grade["point"], grade["remark"]),
+                     "remark": "INC" if grade["remark"] == INCOMPLETE else grade["remark"],
+                     "missing": grade["missing"] if grade["remark"] == INCOMPLETE else [],
+                     "complete": grade["complete"]})
+    return render_template("print_grades.html", record=records.get_class(db, class_id), rows=rows,
+                           counts=counts, school=letterhead(), scale=POINT_SCALE,
+                           printed=date.today().strftime("%B %d, %Y"))
 
 
 @pages.get("/pipeline")
