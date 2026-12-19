@@ -3,6 +3,7 @@
 import csv
 import io
 
+from models.scale import INCOMPLETE, grade_label
 from pipeline.validate import REQUIRED_COLUMNS
 
 REPORT_HEADER = ["student_no", "last_name", "first_name", "percentage", "grade", "remark", "status"]
@@ -28,8 +29,8 @@ def grade_rows(results: list) -> list:
         rows.append([
             student.student_no, student.last_name, student.first_name,
             f"{grade['percent']:.2f}" if graded else "",
-            f"{grade['point']:.2f}" if graded else "",
-            grade["remark"],
+            grade_label(grade["point"], grade["remark"]) if graded else "",
+            "INC" if grade["remark"] == INCOMPLETE else grade["remark"],
             "Final" if grade["complete"] else "Partial",
         ])
     return rows

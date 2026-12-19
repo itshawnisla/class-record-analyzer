@@ -1,4 +1,4 @@
-import { api, h, load, onSubmit, percent, point, remarkClass, toast } from "./common.js";
+import { api, gradeText, h, load, onSubmit, percent, remarkClass, remarkText, toast } from "./common.js";
 import { renderBreakdown } from "./breakdown.js";
 
 const $ = (id) => document.getElementById(id);
@@ -79,8 +79,9 @@ function renderRecord() {
           return h("td", { class: missing ? "num missing" : "num", title: missing && "Missing, counted as 0" },
             score === undefined ? "–" : String(score));
         }),
-        h("td", { class: "num grade" }, percent(one.percent)), h("td", { class: "num" }, point(one.point)),
-        h("td", { class: remarkClass(one.remark) }, one.remark))))));
+        h("td", { class: "num grade" }, percent(one.percent)),
+        h("td", { class: `num ${remarkClass(one.remark)}` }, gradeText(one.point, one.remark)),
+        h("td", { class: remarkClass(one.remark) }, remarkText(one.remark)))))));
 }
 
 async function refresh() {
@@ -164,7 +165,7 @@ function renderRun(run) {
   ].filter(Boolean);
 }
 onSubmit($("import-form"), async (_values, form) => {
-  if (!form.elements.file.files.length) throw new Error("Choose a CSV file first.");
+  if (!form.elements.file.files.length) throw new Error("Choose a CSV or Excel file first.");
   $("import-result").replaceChildren(h("h2", {}, "Importing…"));
   try {
     const run = await api(`${base}/imports`, { method: "POST", body: new FormData(form) });
@@ -192,7 +193,7 @@ async function renderStatistics() {
   return [
     h("dl", { class: "figures" }, figure("Class average", percent(stats.mean)), figure("Median", percent(stats.median)),
       figure("Standard deviation", stats.std_dev.toFixed(2)), figure("Highest", percent(stats.highest)),
-      figure("Lowest", percent(stats.lowest)), figure("Passing", `${stats.passed} of ${stats.graded}`)),
+      figure("Lowest", percent(stats.lowest)), figure("Passing", `${stats.passed} of ${stats.graded}`), figure("Incomplete (INC)", String(stats.incomplete))),
     h("figure", { class: "chart" }, h("h2", {}, "Students per final grade"), status, image),
     h("div", { class: "table-wrap", tabindex: "0", role: "region", "aria-label": "Students per final grade" }, h("table", {},
       h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Grade"), stats.distribution.map((row) => h("th", { scope: "col", class: "num" }, row.point)))),

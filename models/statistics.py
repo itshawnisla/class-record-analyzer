@@ -1,6 +1,6 @@
 """Class statistics computed from a list of final grades."""
 
-from models.scale import PASSING_POINT, POINT_SCALE, round_half_up
+from models.scale import INCOMPLETE, PASSING_POINT, POINT_SCALE, round_half_up
 
 
 def median(values: list) -> float:
@@ -18,13 +18,28 @@ def standard_deviation(values: list) -> float:
 
 
 def summarize(grades: list) -> dict:
-    """grades is a list of (percent, point) tuples; both are None if ungraded."""
-    graded = [(percent, point) for percent, point in grades if percent is not None]
+    """grades holds (percent, point) or (percent, point, remark) tuples.
+
+    percent and point are None when ungraded. INC grades are counted on their own
+    and left out of the average, the distribution and the passing rate.
+    """
+    graded, incomplete = [], 0
+    for entry in grades:
+        percent, point = entry[0], entry[1]
+        remark = entry[2] if len(entry) > 2 else None
+        if percent is None:
+            continue
+        if remark == INCOMPLETE:
+            incomplete += 1
+        else:
+            graded.append((percent, point))
     counts = {f"{point:.2f}": 0 for _, point in POINT_SCALE}
     for _, point in graded:
         counts[f"{point:.2f}"] += 1
-    summary = {"students": len(grades), "graded": len(graded),
-               "distribution": [{"point": key, "count": count} for key, count in counts.items()],
+    distribution = [{"point": key, "count": count} for key, count in counts.items()]
+    distribution.append({"point": "INC", "count": incomplete})
+    summary = {"students": len(grades), "graded": len(graded), "incomplete": incomplete,
+               "distribution": distribution,
                "mean": None, "median": None, "std_dev": None, "highest": None,
                "lowest": None, "passed": 0, "failed": 0, "passing_rate": None}
     if graded:

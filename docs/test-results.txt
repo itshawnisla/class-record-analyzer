@@ -87,9 +87,23 @@ test_score_boundaries (test_pipeline.TestValidate.test_score_boundaries) ... ok
 test_splits_valid_and_rejected (test_pipeline.TestValidate.test_splits_valid_and_rejected) ... ok
 test_student_number_format (test_pipeline.TestValidate.test_student_number_format) ... ok
 test_wrong_headers_stop_the_run (test_pipeline.TestValidate.test_wrong_headers_stop_the_run) ... ok
+test_damaged_workbook_is_rejected (test_revision.TestExcelImport.test_damaged_workbook_is_rejected) ... ok
+test_reads_the_first_sheet (test_revision.TestExcelImport.test_reads_the_first_sheet) ... ok
+test_boundary_standing_of_exactly_75_is_inc (test_revision.TestIncomplete.test_boundary_standing_of_exactly_75_is_inc) ... ok
+test_complete_work_is_never_inc (test_revision.TestIncomplete.test_complete_work_is_never_inc) ... ok
+test_inc_is_a_missing_mark_in_files (test_revision.TestIncomplete.test_inc_is_a_missing_mark_in_files) ... ok
+test_missing_work_with_failing_standing_is_failed (test_revision.TestIncomplete.test_missing_work_with_failing_standing_is_failed) ... ok
+test_missing_work_with_passing_standing_is_inc (test_revision.TestIncomplete.test_missing_work_with_passing_standing_is_inc) ... ok
+test_statistics_count_inc_on_its_own (test_revision.TestIncomplete.test_statistics_count_inc_on_its_own) ... ok
+test_excel_class_record_is_formatted (test_revision.TestRevisionApi.test_excel_class_record_is_formatted) ... ok
+test_excel_file_can_be_imported (test_revision.TestRevisionApi.test_excel_file_can_be_imported) ... ok
+test_excel_template_round_trips (test_revision.TestRevisionApi.test_excel_template_round_trips) ... ok
+test_import_marks_inc_and_failed (test_revision.TestRevisionApi.test_import_marks_inc_and_failed) ... ok
+test_other_file_types_are_refused (test_revision.TestRevisionApi.test_other_file_types_are_refused) ... ok
+test_print_page_is_for_the_owner_only (test_revision.TestRevisionApi.test_print_page_is_for_the_owner_only) ... ok
 test_counts_and_running_twice (test_seed.TestSeed.test_counts_and_running_twice) ... ok
 
 ----------------------------------------------------------------------
-Ran 90 tests in 19.054s
+Ran 104 tests in 46.326s
 
 OK

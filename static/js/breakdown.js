@@ -1,5 +1,5 @@
 // Shows how a grade was computed. Used by the student page and the instructor dialog.
-import { h, percent, point, remarkClass } from "./common.js";
+import { gradeText, h, percent, remarkClass, remarkText } from "./common.js";
 
 function step(part) {
   const value = part.percent === null ? "Not graded yet" : percent(part.percent);
@@ -19,14 +19,17 @@ function step(part) {
 export function renderBreakdown(grade) {
   const root = grade.breakdown;
   const summary = h("div", { class: "result" },
-    h("span", { class: "point" }, point(grade.point)),
+    h("span", { class: `point ${grade.remark === "Incomplete" ? "inc" : ""}` }, gradeText(grade.point, grade.remark)),
     h("span", {}, percent(grade.percent)),
-    h("span", { class: remarkClass(grade.remark) }, grade.remark));
+    h("span", { class: remarkClass(grade.remark) }, remarkText(grade.remark)));
   if (grade.percent === null) {
     return [summary, h("p", { class: "note" }, "No scores have been recorded in this class yet.")];
   }
   return [
     summary,
+    grade.remark === "Incomplete" ? h("p", { class: "note inc-note" },
+      `Incomplete (INC). Missing: ${grade.missing.join(", ")}. The work submitted so far is passing (class standing ${percent(grade.standing)}). `
+      + `If the missing work is never submitted it counts as 0, which gives ${percent(grade.percent)}.`) : null,
     grade.complete ? null : h("p", { class: "note" },
       "This is a partial grade. Assessments that nobody has taken yet are left out, and the remaining weights are scaled up."),
     h("div", { class: "steps" }, root.children.map(step),
