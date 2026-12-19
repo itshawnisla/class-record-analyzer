@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Report of grades, {{ record.course_code }} {{ record.section }}{% endblock %}
+{% block main %}
+<div class="page-head no-print">
+  <p><a href="/classes/{{ record.id }}">Back to the class record</a></p>
+  <div class="actions">
+    <a class="button" href="/api/classes/{{ record.id }}/report.xlsx">Download Excel</a>
+    <button type="button" class="primary" id="print">Print or save as PDF</button>
+  </div>
+</div>
+
+<article class="sheet-print">
+  {% include "_letterhead.html" %}
+  <h1 class="sheet-title">REPORT OF GRADES</h1>
+
+  <dl class="sheet-info">
+    <div><dt>Course</dt><dd>{{ record.course_code }} – {{ record.title }}</dd></div>
+    <div><dt>Section</dt><dd>{{ record.section }}</dd></div>
+    <div><dt>Term</dt><dd>{{ record.term }}</dd></div>
+    <div><dt>Instructor</dt><dd>{{ record.instructor }}</dd></div>
+  </dl>
+
+  {% if rows %}
+  <div class="sheet-scroll">
+  <table class="sheet-table">
+    <thead>
+      <tr><th scope="col" class="num">No.</th><th scope="col">Student No.</th><th scope="col">Name of Student</th>
+        <th scope="col" class="num">Percentage</th><th scope="col" class="num">Final Grade</th><th scope="col">Remarks</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr class="{{ 'is-fail' if row.remark == 'Failed' else 'is-inc' if row.remark == 'INC' else '' }}">
+        <td class="num">{{ loop.index }}</td>
+        <td>{{ row.student_no }}</td>
+        <td>{{ row.name }}{% if row.missing %}<small class="missing-list">Missing: {{ row.missing | join(', ') }}</small>{% endif %}</td>
+        <td class="num">{{ '%.2f' % row.percent if row.percent is not none else '–' }}</td>
+        <td class="num"><strong>{{ row.grade or '–' }}</strong></td>
+        <td>{{ row.remark }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p>This class has no students yet.</p>
+  {% endif %}
+
+  <div class="sheet-summary">
+    <table>
+      <tbody>
+        <tr><th scope="row">Passed</th><td class="num">{{ counts['Passed'] }}</td></tr>
+        <tr><th scope="row">Failed</th><td class="num">{{ counts['Failed'] }}</td></tr>
+        <tr><th scope="row">Incomplete (INC)</th><td class="num">{{ counts['Incomplete'] }}</td></tr>
+        <tr><th scope="row">Total students</th><td class="num">{{ rows | length }}</td></tr>
+      </tbody>
+    </table>
+    <div class="legend">
+      <p><strong>Grading system</strong></p>
+      <p>{% for lowest, point in scale %}{{ '%.2f' % point }} ({% if lowest %}{{ lowest }}+{% else %}below 75{% endif %}){{ ', ' if not loop.last }}{% endfor %}</p>
+      <p><strong>INC</strong>: some requirements are missing, but the work submitted so far is passing. The grade is computed again once the missing scores are entered.</p>
+    </div>
+  </div>
+
+  <div class="signatures">
+    <div><span class="line">{{ record.instructor }}</span>Instructor</div>
+    <div><span class="line"></span>Program Chair</div>
+    <div><span class="line"></span>Dean</div>
+  </div>
+  <p class="printed">Printed on {{ printed }} from the Class Record Analyzer.</p>
+</article>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/print.js') }}"></script>{% endblock %}

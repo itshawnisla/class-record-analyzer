@@ -15,7 +15,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from pipeline.run import OUTPUT_FOLDER, SAMPLE_FILE, import_scores
-from services import accounts, classes, database
+from services import accounts, classes, database, records
 
 SAMPLE_PASSWORD = "Sample!2026"  # for the made-up accounts only
 INSTRUCTORS = 20
@@ -103,6 +103,13 @@ def add_sample_data(db) -> None:
             raise RuntimeError(f"Seeding class {class_id} failed: {run['error']}")
 
 
+def refresh_grades(db) -> None:
+    """Compute saved grades again, so they follow the current rules (such as INC)."""
+    with db:
+        for row in db.execute("SELECT id FROM classes").fetchall():
+            records.recompute(db, row["id"])
+
+
 def prepare_database(path: str, seed: bool = True) -> None:
     """Create the tables, and the sample data if there are no users yet."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -111,6 +118,7 @@ def prepare_database(path: str, seed: bool = True) -> None:
         database.create_tables(db)
         if seed and database.is_empty(db):
             add_sample_data(db)
+        refresh_grades(db)
     finally:
         db.close()
 

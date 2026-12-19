@@ -28,7 +28,16 @@ Users: **instructors**, who manage classes and scores, and **students**, who see
 | The student's own step-by-step computation | ![Student grade](docs/screenshots/student-grade.png) |
 | The same page on a phone | <img src="docs/screenshots/student-phone.png" alt="Student grade on a phone" width="240"> |
 
-Instructors can also add, edit and remove students, download a CSV template, and export the grade report. Students join a class with its class code and can print their report. Every user can change their password by clicking their name.
+Instructors can also add, edit and remove students, download a CSV or Excel template, and export the grade report. Students join a class with its class code and can print their report. Every user can change their password by clicking their name.
+
+### Added in the ELEC 4 revision
+
+| Feature | Where |
+|---|---|
+| **Excel formatter.** *Export to Excel* gives a formatted class record (`.xlsx`): PSU letterhead, every score, the percentage, the grade and the remark, frozen headers, red cells for missing scores, colored Failed and INC rows, and landscape legal-size print settings. The import template is also offered as `.xlsx`, and the import accepts `.xlsx` as well as `.csv` | `services/excel.py`, `pipeline/acquire.py` `excel_to_csv()` |
+| **INC grade category.** A student with missing work whose submitted work is passing gets **INC (Incomplete)** instead of a final grade. If the submitted work is failing too, the grade stays 5.00 Failed. A scores file can type `INC` in a cell to mark a requirement not yet submitted | `models/grading.py` `GradeBook.grade()`, `missing_items()` |
+| **Print grade format.** *Print grades* opens the Report of Grades: letterhead, class details, the numbered class list with final grades and remarks, the missing items of each INC student, a summary of Passed, Failed and INC, the grading system, and signature lines for the instructor, program chair and dean. The student's *Print report* also carries the letterhead | `templates/print_grades.html`, `templates/_letterhead.html` |
+| **Pangasinan State University logo.** Shown on the printed report and inside the Excel class record when `static/img/psu-logo.png` is present | `services/school.py` |
 
 Students create their own account on the sign-up page. The student number may be typed with or without dashes (`23LN0001` is saved as `23-LN-0001`). The sign-in page lists the sample accounts the panel can use. On a phone, the class lists turn into cards so the grade is always visible.
 
@@ -37,6 +46,7 @@ Students create their own account on the sign-up page. The student number may be
 1. For each criterion, scores and highest scores are added up, then transmuted. Base-50 example: `35 / 45 × 50 + 50 = 88.89`.
 2. Each result is multiplied by its weight and added, level by level.
 3. A missing score counts as 0. An assessment that nobody has taken yet is left out, and the grade is marked as partial.
+   If the student has a missing score, the grade is also computed with their missing work left out (the class standing). When the class standing is passing, the remark is **INC** instead of the computed grade. INC grades are counted on their own in the statistics.
 4. The percentage is rounded to a whole number (0.5 goes up) and matched to the point scale in `models/scale.py`. Check that table against the registrar's before real use.
 
 ## 4. Tech stack
@@ -64,6 +74,9 @@ Modules installed with pip, the same as `requirements.txt`:
 | itsdangerous | 2.2.0 | Needed by Flask (signed cookies) |
 | Jinja2 | 3.1.6 | Needed by Flask (templates) |
 | MarkupSafe | 3.0.4 | Needed by Jinja2 |
+| et_xmlfile | 2.0.0 | Needed by openpyxl |
+| openpyxl | 3.1.5 | Reads and writes Excel `.xlsx` files |
+| pillow | 13.0.0 | Lets openpyxl put the logo inside the Excel file |
 | python-dotenv | 1.2.4 | Loads `.env` |
 | requests | 2.34.2 | Calls QuickChart |
 | urllib3 | 2.8.0 | Needed by requests |
@@ -171,13 +184,15 @@ Bodies are JSON. Every error has the form `{"error": "message"}`. Status codes: 
 | PUT | `/api/classes/:id/students/:id` | Change scores; `null` removes one | `{"scores":{"1":18,"2":null}}` | `{"student":{…},"percent":…}` | Owner |
 | DELETE | `/api/classes/:id/students/:id` | Remove a student from the class | – | 204 | Owner |
 | POST | `/api/enrollments` | Join a class | `{"class_code":"K7QX2M"}` | 201 `{"class_id":21}` | Student |
-| POST | `/api/classes/:id/imports` | Run the pipeline on a file | Form upload, field `file` | 201 `{"id":21,"status":"done","stages":[…],"rejected":[…]}` | Owner |
+| POST | `/api/classes/:id/imports` | Run the pipeline on a `.csv` or `.xlsx` file | Form upload, field `file` | 201 `{"id":21,"status":"done","stages":[…],"rejected":[…]}` | Owner |
 | GET | `/api/pipeline-runs` | Latest 50 runs | – | `[{"id":21,"status":"done","rejected":3,…}]` | Instructor |
 | GET | `/api/pipeline-runs/:id` | One run with stages and rejected rows | – | `{"id":21,"stages":[…],"rejected":[…]}` | Owner |
 | GET | `/api/classes/:id/statistics` | Average, median, passing and distribution | – | `{"mean":86.36,"median":86.17,"distribution":[…],…}` | Owner |
 | GET | `/api/classes/:id/chart` | Distribution chart | – | PNG image | Owner |
 | GET | `/api/classes/:id/report.csv` | Grade report | – | CSV file | Owner |
 | GET | `/api/classes/:id/template.csv` | Import template with the class list | – | CSV file | Owner |
+| GET | `/api/classes/:id/report.xlsx` | Formatted class record | – | Excel file | Owner |
+| GET | `/api/classes/:id/template.xlsx` | Import template as a workbook | – | Excel file | Owner |
 
 ## 9. External APIs
 
@@ -218,6 +233,8 @@ Open http://127.0.0.1:5000. `python app.py` also works. If port 5000 is already 
 | `DATABASE_PATH` | No | SQLite file. Default: `data/gradebook.db` |
 | `SESSION_COOKIE_SECURE` | No | `1` on an HTTPS host |
 | `FLASK_RUN_PORT` | No | Local port. Default: 5000 |
+| `SCHOOL_CAMPUS` | No | Campus line under the university name on printed and Excel reports |
+| `SCHOOL_COLLEGE` | No | College line under the campus |
 
 ## 12. Database setup and sample data
 
@@ -277,7 +294,7 @@ Sample files in `data/raw`: `scores_sample.csv` has 27 rows, 3 of them with mist
 python -m unittest discover -s tests -v
 ```
 
-90 tests cover every pipeline stage (positive, negative and boundary cases), class methods and overridden methods, custom exceptions, API status codes and permissions, the sample data, and QuickChart replaced with a fake. Full output: [docs/test-results.txt](docs/test-results.txt).
+104 tests cover every pipeline stage (positive, negative and boundary cases), class methods and overridden methods, custom exceptions, API status codes and permissions, the sample data, QuickChart replaced with a fake, and the revision features: INC, Excel import and export, and the printable report (`tests/test_revision.py`). Full output: [docs/test-results.txt](docs/test-results.txt).
 
 ![Test results](docs/screenshots/test-results.png)
 
@@ -317,7 +334,7 @@ The `/compare` page shows this comparison in the system. The slop version is in 
 | Accessibility | Pale text, clickable divs, no labels | Labels, keyboard tabs, visible focus, readable contrast |
 | Responsiveness | Fixed four-column grid that overflows on a phone | The layout wraps; wide tables scroll inside their own box |
 | Performance | Loads a UI library and icon font from a CDN | One stylesheet, small scripts, cached charts |
-| Tests | None; passes 1 of 10 checks | 90 tests; passes 10 of 10 checks |
+| Tests | None; passes 1 of 10 checks | 104 tests; passes 10 of 10 checks |
 | Documentation | None | README, pipeline diagram and architecture page |
 
 Proof: `python ai-slop/compare_tests.py` runs the same ten checks on both. Output: [docs/slop-test-results.txt](docs/slop-test-results.txt).

@@ -1,4 +1,4 @@
-"""The REST API. Every response is JSON except the CSV and PNG downloads."""
+"""The REST API. Every response is JSON except the CSV, Excel and PNG downloads."""
 
 from flask import Blueprint, Response, current_app, g, jsonify, request, session, url_for
 
@@ -8,7 +8,7 @@ from pipeline.clean import standard_student_no, tidy_name
 from pipeline.run import import_scores
 from pipeline.validate import check_student
 from routes.access import get_db, json_body, own_class, require_user, visible_class
-from services import accounts, charts, classes, records, reports, runs
+from services import accounts, charts, classes, excel, records, reports, runs
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
@@ -16,6 +16,11 @@ api = Blueprint("api", __name__, url_prefix="/api")
 def csv_download(rows: list, filename: str) -> Response:
     # The first character tells Excel that the file is UTF-8.
     return Response("﻿" + reports.rows_to_csv(rows), mimetype="text/csv",
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+
+def xlsx_download(content: bytes, filename: str) -> Response:
+    return Response(content, mimetype=excel.XLSX,
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
 
@@ -212,8 +217,8 @@ def join_class():
 # ---- Statistics, chart and downloads ----
 
 def class_statistics(class_id: int) -> dict:
-    rows = get_db().execute("SELECT percent, point FROM grades WHERE class_id = ?", (class_id,))
-    return summarize([(row["percent"], row["point"]) for row in rows])
+    rows = get_db().execute("SELECT percent, point, remark FROM grades WHERE class_id = ?", (class_id,))
+    return summarize([(row["percent"], row["point"], row["remark"]) for row in rows])
 
 
 @api.get("/classes/<int:class_id>/statistics")
@@ -244,6 +249,23 @@ def download_template(class_id):
     return csv_download(rows, f"class_{class_id}_scores.csv")
 
 
+@api.get("/classes/<int:class_id>/report.xlsx")
+def download_report_excel(class_id):
+    own_class(class_id)
+    db = get_db()
+    content = excel.class_record(records.get_class(db, class_id), records.load_assessments(db, class_id),
+                                 records.compute_class(db, class_id))
+    return xlsx_download(content, f"class_{class_id}_record.xlsx")
+
+
+@api.get("/classes/<int:class_id>/template.xlsx")
+def download_template_excel(class_id):
+    own_class(class_id)
+    db = get_db()
+    content = excel.template(records.load_assessments(db, class_id), records.load_students(db, class_id))
+    return xlsx_download(content, f"class_{class_id}_scores.xlsx")
+
+
 # ---- Pipeline ----
 
 @api.post("/classes/<int:class_id>/imports")
@@ -252,9 +274,9 @@ def create_import(class_id):
     own_class(class_id)
     upload = request.files.get("file")
     if upload is None or not upload.filename:
-        raise ValidationError("Choose a CSV file first.")
-    if not upload.filename.lower().endswith(".csv"):
-        raise ValidationError("Only .csv files can be imported. In Excel, use Save As and choose CSV.")
+        raise ValidationError("Choose a CSV or Excel file first.")
+    if not upload.filename.lower().endswith((".csv", ".xlsx")):
+        raise ValidationError("Only .csv and .xlsx files can be imported. An old .xls file must be saved again as .xlsx.")
     run = import_scores(get_db(), class_id, g.user["id"], upload.filename[:100], upload.read(),
                         current_app.config["OUTPUT_FOLDER"])
     if run["status"] == "failed":

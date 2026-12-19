@@ -1,0 +1,9 @@
+<header class="letterhead">
+  {% if school.has_logo %}<img src="{{ url_for('static', filename='img/psu-logo.png') }}" alt="Pangasinan State University logo" width="84" height="84">{% endif %}
+  <div>
+    <p>{{ school.country }}</p>
+    <p class="school">{{ school.name }}</p>
+    {% if school.campus %}<p>{{ school.campus }}</p>{% endif %}
+    {% if school.college %}<p>{{ school.college }}</p>{% endif %}
+  </div>
+</header>
