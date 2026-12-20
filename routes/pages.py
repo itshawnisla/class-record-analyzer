@@ -72,7 +72,7 @@ def print_grades(class_id):
         rows.append({"student_no": student.student_no, "name": student.full_name,
                      "percent": grade["percent"], "grade": grade_label(grade["point"], grade["remark"]),
                      "remark": "INC" if grade["remark"] == INCOMPLETE else grade["remark"],
-                     "missing": grade["missing"] if grade["remark"] == INCOMPLETE else [],
+                     "missing": grade["missing"] + grade["pending"] if grade["remark"] == INCOMPLETE else [],
                      "complete": grade["complete"]})
     return render_template("print_grades.html", record=records.get_class(db, class_id), rows=rows,
                            counts=counts, school=letterhead(), scale=POINT_SCALE,

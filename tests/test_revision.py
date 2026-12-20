@@ -52,6 +52,16 @@ class TestIncomplete(unittest.TestCase):
         self.assertEqual(result["remark"], "Failed")
         self.assertEqual(grade_label(result["point"], result["remark"]), "5.00")
 
+    def test_passing_before_every_requirement_is_given_is_inc(self):
+        # Nobody has taken the exam yet: the grade so far is passing, so INC, not "Passed".
+        result = self.book.grade(Student("23-LN-0001", "Ramos", "Isay", {1: 18}), {1})
+        self.assertFalse(result["complete"])
+        self.assertEqual((result["remark"], result["missing"], result["pending"]), (INCOMPLETE, [], ["Exam"]))
+
+    def test_failing_before_every_requirement_is_given_stays_failed(self):
+        result = self.book.grade(Student("23-LN-0001", "Ramos", "Isay", {1: 0}), {1})
+        self.assertEqual(result["remark"], "Failed")
+
     def test_complete_work_is_never_inc(self):
         result = self.grade({1: 18, 2: 0})
         self.assertEqual((result["remark"], result["missing"], result["standing"]), ("Failed", [], None))

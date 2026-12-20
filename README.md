@@ -37,7 +37,7 @@ Instructors can also add, edit and remove students, download a CSV or Excel temp
 | Feature | Where |
 |---|---|
 | **Excel formatter.** *Export to Excel* gives a formatted class record (`.xlsx`): PSU letterhead, every score, the percentage, the grade and the remark, frozen headers, red cells for missing scores, colored Failed and INC rows, and landscape legal-size print settings. The import template is also offered as `.xlsx`, and the import accepts `.xlsx` as well as `.csv` | `services/excel.py`, `pipeline/acquire.py` `excel_to_csv()` |
-| **INC grade category.** A student with missing work whose submitted work is passing gets **INC (Incomplete)** instead of a final grade. If the submitted work is failing too, the grade stays 5.00 Failed. A scores file can type `INC` in a cell to mark a requirement not yet submitted | `models/grading.py` `GradeBook.grade()`, `missing_items()` |
+| **INC grade category.** A student with missing work whose submitted work is passing gets **INC (Incomplete)** instead of a final grade. The same holds while the class still has requirements that were not given yet (for example, no final exam yet): a passing grade so far shows INC, not Passed. If the submitted work is failing too, the grade stays 5.00 Failed. A scores file can type `INC` in a cell to mark a requirement not yet submitted | `models/grading.py` `GradeBook.grade()`, `missing_items()`, `pending_items()` |
 | **Print grade format.** *Print grades* opens the Report of Grades: letterhead, class details, the numbered class list with final grades and remarks, the missing items of each INC student, a summary of Passed, Failed and INC, the grading system, and signature lines for the instructor, program chair and dean. The student's *Print report* also carries the letterhead | `templates/print_grades.html`, `templates/_letterhead.html` |
 | **Pangasinan State University logo.** Shown on the printed report and inside the Excel class record when `static/img/psu-logo.png` is present | `services/school.py` |
 
@@ -48,7 +48,7 @@ Students create their own account on the sign-up page. The student number may be
 1. For each criterion, scores and highest scores are added up, then transmuted. Base-50 example: `35 / 45 × 50 + 50 = 88.89`.
 2. Each result is multiplied by its weight and added, level by level.
 3. A missing score counts as 0. An assessment that nobody has taken yet is left out, and the grade is marked as partial.
-   If the student has a missing score, the grade is also computed with their missing work left out (the class standing). When the class standing is passing, the remark is **INC** instead of the computed grade. INC grades are counted on their own in the statistics.
+   If the student has a missing score, the grade is also computed with their missing work left out (the class standing). When the class standing is passing, the remark is **INC** instead of the computed grade. A passing grade is also INC while some assessments have not been given to the class yet. INC grades are counted on their own in the statistics.
 4. The percentage is rounded to a whole number (0.5 goes up) and matched to the point scale in `models/scale.py`. Check that table against the registrar's before real use.
 
 ## 4. Tech stack
@@ -296,7 +296,7 @@ Sample files in `data/raw`: `scores_sample.csv` has 27 rows, 3 of them with mist
 python -m unittest discover -s tests -v
 ```
 
-104 tests cover every pipeline stage (positive, negative and boundary cases), class methods and overridden methods, custom exceptions, API status codes and permissions, the sample data, QuickChart replaced with a fake, and the revision features: INC, Excel import and export, and the printable report (`tests/test_revision.py`). Full output: [docs/test-results.txt](docs/test-results.txt).
+106 tests cover every pipeline stage (positive, negative and boundary cases), class methods and overridden methods, custom exceptions, API status codes and permissions, the sample data, QuickChart replaced with a fake, and the revision features: INC, Excel import and export, and the printable report (`tests/test_revision.py`). Full output: [docs/test-results.txt](docs/test-results.txt).
 
 ![Test results](docs/screenshots/test-results.png)
 
@@ -336,7 +336,7 @@ The `/compare` page shows this comparison in the system. The slop version is in 
 | Accessibility | Pale text, clickable divs, no labels | Labels, keyboard tabs, visible focus, readable contrast |
 | Responsiveness | Fixed four-column grid that overflows on a phone | The layout wraps; wide tables scroll inside their own box |
 | Performance | Loads a UI library and icon font from a CDN | One stylesheet, small scripts, cached charts |
-| Tests | None; passes 1 of 10 checks | 104 tests; passes 10 of 10 checks |
+| Tests | None; passes 1 of 10 checks | 106 tests; passes 10 of 10 checks |
 | Documentation | None | README, pipeline diagram and architecture page |
 
 Proof: `python ai-slop/compare_tests.py` runs the same ten checks on both. Output: [docs/slop-test-results.txt](docs/slop-test-results.txt).

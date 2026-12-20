@@ -27,9 +27,12 @@ export function renderBreakdown(grade) {
   }
   return [
     summary,
-    grade.remark === "Incomplete" ? h("p", { class: "note inc-note" },
+    grade.remark === "Incomplete" && grade.missing.length ? h("p", { class: "note inc-note" },
       `Incomplete (INC). Missing: ${grade.missing.join(", ")}. The work submitted so far is passing (class standing ${percent(grade.standing)}). `
       + `If the missing work is never submitted it counts as 0, which gives ${percent(grade.percent)}.`) : null,
+    grade.remark === "Incomplete" && !grade.missing.length ? h("p", { class: "note inc-note" },
+      `Incomplete (INC). Not yet given: ${(grade.pending ?? []).join(", ")}. The work so far is passing; `
+      + "the final grade is given once every requirement is done.") : null,
     grade.complete ? null : h("p", { class: "note" },
       "This is a partial grade. Assessments that nobody has taken yet are left out, and the remaining weights are scaled up."),
     h("div", { class: "steps" }, root.children.map(step),

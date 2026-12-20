@@ -126,7 +126,7 @@ class GradeBook:
         missing = sorted(missing_items(breakdown))
         result = {"percent": None, "point": None, "remark": "No grade yet",
                   "complete": breakdown["complete"], "breakdown": breakdown,
-                  "missing": missing, "standing": None}
+                  "missing": missing, "standing": None, "pending": []}
         if breakdown["percent"] is None:
             return result
         # The point comes from the 2-decimal value, so it agrees with what is shown.
@@ -141,7 +141,22 @@ class GradeBook:
                 result["standing"] = round_half_up(standing, 2)
                 if to_point(result["standing"]) <= PASSING_POINT:
                     result["remark"] = INCOMPLETE
+        elif not result["complete"] and result["point"] <= PASSING_POINT:
+            # Requirements not given yet (e.g. no final exam yet): passing so far is INC.
+            result["standing"] = result["percent"]
+            result["remark"] = INCOMPLETE
+        result["pending"] = sorted(pending_items(self._root, given))
         return result
+
+
+def pending_items(component, given: set) -> set:
+    """Names of the assessments nobody has taken yet. Recursive, like the tree."""
+    if isinstance(component, AssessmentGroup):
+        return {item.name for item in component.assessments if item.id not in given}
+    names = set()
+    for child in component.children:
+        names |= pending_items(child, given)
+    return names
 
 
 def missing_items(node: dict) -> set:

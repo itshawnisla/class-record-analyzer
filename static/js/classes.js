@@ -31,8 +31,8 @@ function studentTable(items) {
   if (!items.length) {
     return h("p", { class: "panel" }, "You are not in a class yet. Ask your instructor for the class code and enter it above.");
   }
-  // Only finished grades count as passed or failed; the rest are still in progress.
-  const graded = items.filter((item) => item.point !== null && item.complete);
+  // Finished grades and INC grades are counted; the rest are still in progress.
+  const graded = items.filter((item) => item.point !== null && (item.complete || item.remark === "Incomplete"));
   const passed = graded.filter((item) => item.remark === "Passed").length;
   const incomplete = graded.filter((item) => item.remark === "Incomplete").length;
   const summary = h("dl", { class: "figures" },
@@ -45,7 +45,7 @@ function studentTable(items) {
     items.map((item) => h("tr", {}, courseCell(item), cell("Instructor", undefined, item.instructor),
       cell("Percentage", "num", percent(item.percent)), cell("Grade", "num", gradeText(item.point, item.remark)),
       cell("Remark", remarkClass(item.remark),
-        remarkText(item.remark) + (item.percent !== null && !item.complete ? " so far" : "")))), "My grades")];
+        remarkText(item.remark) + (item.percent !== null && !item.complete && item.remark !== "Incomplete" ? " so far" : "")))), "My grades")];
 }
 
 load(list, async () => (dialog ? instructorTable : studentTable)(await api("/classes")));
